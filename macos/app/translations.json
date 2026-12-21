@@ -898,5 +898,25 @@
     "It’s time for iqama",
     "حان وقت الإقامة",
     "Është koha e ikametit"
+  ],
+  "popover_open": [
+    "Open Adhan & Iqama",
+    "فتح الأذان والإقامة",
+    "Hap Ezanin dhe ikametin"
+  ],
+  "popover_quit": [
+    "Quit Adhan & Iqama",
+    "إنهاء الأذان والإقامة",
+    "Mbyll Ezanin dhe ikametin"
+  ],
+  "popover_close": [
+    "Close",
+    "إغلاق",
+    "Mbyll"
+  ],
+  "popover_remaining": [
+    "Time remaining",
+    "الوقت المتبقي",
+    "Koha e mbetur"
   ]
 }

@@ -56,6 +56,12 @@ function view(table,now){
  const sunriseMode=!!(f&&today.sunrise&&now>=f.at&&now<today.sunrise.at);
  return {date:onDate(now,table.zone), mode:sunriseMode?"sunrise":"prayer", nextAdhan:sunriseMode?today.sunrise:next("adhan"),nextIqama:sunriseMode?null:next("iqama"),today};
 }
+// Prayer-only countdowns remain independent of the main window's sunrise view.
+function nextPrayers(table,now){
+ const days=dayRange(table,now);
+ const next=kind=>days.flatMap(d=>d[kind]).filter(e=>e.at>now).sort((a,b)=>a.at-b.at)[0]??null;
+ return {nextAdhan:next("adhan"),nextIqama:next("iqama")};
+}
 function remaining(at,now){let s=Math.max(0,Math.ceil((at-now)/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(t=>String(t).padStart(2,"0")).join(":")}
 function reminders(table,from,to,settings){
  if(to<=from)return [];
@@ -71,4 +77,4 @@ function reminders(table,from,to,settings){
  }
  return out.sort((a,b)=>a.when-b.when||a.id.localeCompare(b.id));
 }
-module.exports={HOST,DEFAULT_ID,DEFAULT_ZONE,ID,parseLink,validZone,parse,onDate,shift,localTime,toEpoch,timetable,view,remaining,reminders};
+module.exports={HOST,DEFAULT_ID,DEFAULT_ZONE,ID,parseLink,validZone,parse,onDate,shift,localTime,toEpoch,timetable,view,nextPrayers,remaining,reminders};
