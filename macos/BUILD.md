@@ -1,7 +1,7 @@
 # Adhan & Iqama for Mac source
 The app is a local Electron bundle. No external scripting or telemetry is loaded in the window. Electron 45.7.0 packages were checksum-verified, bundled with Electron Packager 20.2.0, and ad-hoc signed with rcodesign 0.29.0. Use your own Developer ID/notarization for redistribution. Public source uses original synthesized notification tones instead of the private test recordings.
 
-On a developer Mac with Node 20+ and npm, run from this folder:
+On a developer Mac with Node.js 22.12.0 or newer and npm, run from this folder:
 ```sh
 npx --yes --package=@electron/packager@20.2.0 electron-packager app "Adhan & Iqama" --platform=darwin --arch=arm64,x64 --electron-version=45.7.0 --out=build --overwrite --no-asar --app-bundle-id=org.iqamareminder.mac --helper-bundle-id=org.iqamareminder.mac.helper --app-version=1.0.0 --icon=Adhan.icns
 ```
