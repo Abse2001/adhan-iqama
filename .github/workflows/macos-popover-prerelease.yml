@@ -1,0 +1,192 @@
+name: Build verified macOS popover test prerelease
+on:
+  push:
+    branches: [automation/macos-popover-prerelease]
+    paths: [.github/workflows/macos-popover-prerelease.yml]
+concurrency:
+  group: macos-v1.0.0-popover.1
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Abse2001/adhan-iqama' && github.ref == 'refs/heads/automation/macos-popover-prerelease'
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      SOURCE_SHA: db41c8e5d0b2adf89d1bf7e523fb9e289644fffd
+      RELEASE_TAG: macos-v1.0.0-popover.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: db41c8e5d0b2adf89d1bf7e523fb9e289644fffd
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+      - name: Verify exact public source and install pinned tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = 6b2bae50f8b40ec9c9495483fcd507aa97716c3e
+          test -z "$(git status --porcelain)"
+          npm install --prefix "$RUNNER_TEMP/tools" @electron/packager@20.2.0 @electron/osx-sign@2.7.2 playwright-core@1.58.2
+          echo "PLAYWRIGHT_CORE=$RUNNER_TEMP/tools/node_modules/playwright-core" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/playwright" >> "$GITHUB_ENV"
+      - name: Build both macOS architectures from merged source
+        shell: bash
+        working-directory: macos
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/tools/node_modules/.bin/electron-packager" app "Adhan & Iqama" --platform=darwin --arch=arm64,x64 --electron-version=45.7.0 --out="$RUNNER_TEMP/build" --no-asar --app-bundle-id=org.iqamareminder.mac --helper-bundle-id=org.iqamareminder.mac.helper --app-version=1.0.0 --icon=Adhan.icns
+      - name: Verify resources, CPU architectures, icons and upstream downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          python3 - <<'PY'
+          import hashlib,json,os,plistlib,subprocess,urllib.request
+          from pathlib import Path
+          tmp=Path(os.environ['RUNNER_TEMP']);source=Path('macos/app')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          expected={p.relative_to(source).as_posix():sha(p) for p in source.rglob('*') if p.is_file()}
+          records=[]
+          checks=urllib.request.urlopen('https://github.com/electron/electron/releases/download/v45.7.0/SHASUMS256.txt').read().decode()
+          official={line.split()[-1].lstrip('*'):line.split()[0] for line in checks.splitlines()}
+          for arch,cpu in [('arm64','arm64'),('x64','x86_64')]:
+            app=tmp/'build'/('Adhan & Iqama-darwin-'+arch)/'Adhan & Iqama.app'
+            resources=app/'Contents/Resources/app'
+            actual={p.relative_to(resources).as_posix():sha(p) for p in resources.rglob('*') if p.is_file()}
+            assert actual.keys()==expected.keys()
+            assert all(actual[k]==v for k,v in expected.items() if k!='package.json')
+            original=json.loads((source/'package.json').read_text());packaged=json.loads((resources/'package.json').read_text())
+            assert packaged=={k:v for k,v in original.items() if k!='private'}
+            info=plistlib.loads((app/'Contents/Info.plist').read_bytes())
+            assert info['CFBundleIdentifier']=='org.iqamareminder.mac' and info['CFBundleShortVersionString']=='1.0.0'
+            icon=app/'Contents/Resources'/info['CFBundleIconFile']
+            if not icon.suffix:icon=icon.with_suffix('.icns')
+            assert sha(icon)==sha(Path('macos/Adhan.icns'))
+            binary=app/'Contents/MacOS'/info['CFBundleExecutable']
+            assert subprocess.check_output(['lipo','-archs',str(binary)]).decode().strip()==cpu
+            assert not (app/'Contents/Resources/app.asar').exists()
+            for p in app.rglob('*'):
+              if p.is_symlink():assert p.resolve().is_relative_to(app.resolve())
+            name=f'electron-v45.7.0-darwin-{arch}.zip'
+            downloads=list((Path.home()/'Library/Caches/electron').rglob(name))
+            assert len(downloads)==1,downloads
+            assert sha(downloads[0])==official[name]
+            records.append({'arch':arch,'sourceSha':os.environ['SOURCE_SHA'],'resourceFiles':len(actual),'sha256Resources':actual,'packageMetadataChange':'Packager removes private:true only','upstreamElectronArchiveSha256':sha(downloads[0]),'upstreamChecksumVerified':True,'iconMatchesSource':True,'cpu':cpu})
+          (tmp/'release/PROVENANCE.json').write_text(json.dumps(records,indent=2)+'\n')
+          PY
+      - name: Test packaged timing, tray, reminder and renderer paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          node "$PLAYWRIGHT_CORE/cli.js" install chromium
+          export CHROMIUM="$(node -e 'console.log(require(process.env.PLAYWRIGHT_CORE).chromium.executablePath())')"
+          for arch in arm64 x64; do
+            verify="$RUNNER_TEMP/verify-$arch"
+            mkdir -p "$verify"
+            cp -R macos/tests "$verify/tests"
+            ln -s "$RUNNER_TEMP/build/Adhan & Iqama-darwin-$arch/Adhan & Iqama.app/Contents/Resources/app" "$verify/app"
+            (
+              cd "$verify"
+              node --test tests/timing.test.cjs tests/popover.test.cjs
+              node tests/popover-renderer.cjs
+              node tests/renderer.cjs
+            ) 2>&1 | tee "$RUNNER_TEMP/release/TESTS-$arch.txt"
+          done
+      - name: Ad-hoc sign using native macOS tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/tools/sign-test.mjs" <<'JS'
+          import {sign} from '@electron/osx-sign';
+          import path from 'node:path';
+          for(const arch of ['arm64','x64']) {
+            await sign({app:path.join(process.env.RUNNER_TEMP,'build',`Adhan & Iqama-darwin-${arch}`,'Adhan & Iqama.app'),platform:'darwin',identity:'-',identityValidation:false,preAutoEntitlements:false,preEmbedProvisioningProfile:false,optionsForFile:()=>({hardenedRuntime:false})});
+          }
+          JS
+          node "$RUNNER_TEMP/tools/sign-test.mjs"
+          for arch in arm64 x64; do
+            app="$RUNNER_TEMP/build/Adhan & Iqama-darwin-$arch/Adhan & Iqama.app"
+            codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tee "$RUNNER_TEMP/release/SIGNATURE-$arch.txt"
+            codesign -dv --verbose=4 "$app" 2>&1 | tee -a "$RUNNER_TEMP/release/SIGNATURE-$arch.txt"
+            grep -q 'Signature=adhoc' "$RUNNER_TEMP/release/SIGNATURE-$arch.txt"
+          done
+      - name: Archive and verify extracted signatures and resource bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for arch in arm64 x64; do
+            folder="Adhan-Iqama-macOS-$arch-test"
+            mkdir -p "$RUNNER_TEMP/payload/$folder"
+            ditto "$RUNNER_TEMP/build/Adhan & Iqama-darwin-$arch/Adhan & Iqama.app" "$RUNNER_TEMP/payload/$folder/Adhan & Iqama.app"
+            cp LICENSE "$RUNNER_TEMP/payload/$folder/LICENSE.txt"
+            printf '%s\n' 'TEST PRERELEASE: ad-hoc signed, NOT Apple notarized or Developer ID signed.' 'Native full-screen Spaces, VoiceOver and actual reminder banner delivery still require manual Mac testing.' 'Source: db41c8e5d0b2adf89d1bf7e523fb9e289644fffd; app version 1.0.0; generated neutral reminder tones.' > "$RUNNER_TEMP/payload/$folder/TEST-STATUS.txt"
+            archive="$RUNNER_TEMP/release/Adhan-Iqama-macOS-1.0.0-popover.1-$arch.zip"
+            ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/payload/$folder" "$archive"
+            ditto -x -k "$archive" "$RUNNER_TEMP/extracted-$arch"
+            codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/extracted-$arch/$folder/Adhan & Iqama.app"
+            unzip -tq "$archive"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json,os
+          tmp=Path(os.environ['RUNNER_TEMP']);records=json.loads((tmp/'release/PROVENANCE.json').read_text())
+          for row in records:
+            arch=row['arch'];app=tmp/f'extracted-{arch}'/f'Adhan-Iqama-macOS-{arch}-test'/'Adhan & Iqama.app'
+            files={p.relative_to(app/'Contents/Resources/app').as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (app/'Contents/Resources/app').rglob('*') if p.is_file()}
+            assert files==row['sha256Resources']
+            row.update({'adHocSignatureNativeVerified':True,'archiveExtractionSignatureVerified':True,'extractedResourcesMatch':True,'developerIdSigned':False,'notarized':False,'nativeGuiFullScreenAndBannerTestsPending':True})
+          (tmp/'release/PROVENANCE.json').write_text(json.dumps(records,indent=2)+'\n')
+          PY
+          (cd "$RUNNER_TEMP/release" && shasum -a 256 *.zip > SHA256SUMS.txt)
+      - name: Prepare explicit test prerelease notes
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/release/RELEASE-NOTES.md" <<'NOTES'
+          macOS popover test prerelease from merged public source db41c8e5d0b2adf89d1bf7e523fb9e289644fffd (PR #1). App version remains 1.0.0; this release is identified as popover.1.
+
+          Download arm64 for Apple Silicon or x64 for Intel. Both ZIPs contain the app, MIT license and test-status notice.
+
+          **AD-HOC SIGNED TEST BUILD — NOT APPLE NOTARIZED, NOT DEVELOPER ID SIGNED.** macOS may block these downloads under its normal security policy. No Gatekeeper settings should be disabled. A Developer ID signed/notarized distribution remains a separate release step.
+
+          Adds the menu-bar popover with independent live Adhan/Iqama countdowns, labels and local times; EN/Arabic RTL/Albanian; existing Friday/Fajr/timezone logic and normal reminder notifications; and a nonactivating full-screen panel configuration.
+
+          Verification: both official Electron 45.7.0 downloads matched upstream checksums; packaged resources matched exact merged source (Packager removes only private:true from package.json); CPU architectures and existing icons verified; 13 timing/main-entry Node tests, both live-countdown renderer tests and the existing 13 main-renderer checks passed against each packaged resource tree. Both apps were ad-hoc signed with native codesign verification; ZIPs were extracted and signatures/resources rechecked. Published asset bytes are downloaded and checksum-verified before this draft is made public. See PROVENANCE.json, TESTS and SIGNATURE attachments, and SHA256SUMS.txt.
+
+          **Native GUI validation pending:** automated timing/renderer tests use mocked Electron/notification transport. Full-screen Spaces across displays, actual banners/Notification Center, VoiceOver and installation were not interactively validated. These are test builds, not a claim of production readiness. No private audio, original installers, credentials or signing keys were included; reminder tones are the public generated neutral assets.
+          NOTES
+      - name: Upload draft, verify remote bytes, then publish prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Abse2001/adhan-iqama
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo 'Release tag already exists; inspect it before any retry.' >&2
+            exit 1
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" > "$RUNNER_TEMP/existing-tag.json" 2>/dev/null; then
+            test "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["object"]["sha"])' "$RUNNER_TEMP/existing-tag.json")" = "$SOURCE_SHA"
+          else
+            gh api "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$SOURCE_SHA"
+          fi
+          gh release create "$RELEASE_TAG" --verify-tag --target "$SOURCE_SHA" --title 'macOS 1.0.0 popover.1 — ad-hoc signed test build' --draft --prerelease --notes-file "$RUNNER_TEMP/release/RELEASE-NOTES.md" "$RUNNER_TEMP/release/"*.zip "$RUNNER_TEMP/release/"*.json "$RUNNER_TEMP/release/"*.txt
+          mkdir -p "$RUNNER_TEMP/downloaded"
+          gh release download "$RELEASE_TAG" --dir "$RUNNER_TEMP/downloaded"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,os
+          root=Path(os.environ['RUNNER_TEMP']);local=root/'release';remote=root/'downloaded'
+          expected={p.name for p in local.iterdir() if p.suffix in ['.zip','.json','.txt']}
+          assert {p.name for p in remote.iterdir()}==expected
+          for name in expected:assert hashlib.sha256((local/name).read_bytes()).digest()==hashlib.sha256((remote/name).read_bytes()).digest(),name
+          PY
+          (cd "$RUNNER_TEMP/downloaded" && shasum -a 256 -c SHA256SUMS.txt)
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')" = "$SOURCE_SHA"
+          gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
+          gh release view "$RELEASE_TAG" --json url,assets,isDraft,isPrerelease,targetCommitish
