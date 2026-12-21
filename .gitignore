@@ -1,0 +1,20 @@
+# Builds, local dependencies and signing material
+node_modules/
+build/
+dist/
+*.apk
+*.app/
+*.dmg
+*.zip
+*.keystore
+*.jks
+*.p12
+*.pem
+*.mobileprovision
+.env
+.env.*
+*.password
+.DS_Store
+local.properties
+macos/cache/*
+!macos/cache/.gitkeep

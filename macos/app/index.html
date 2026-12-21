@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Adhan &amp; Iqama</title>
+<link rel="stylesheet" href="ui.css">
+<script defer src="adhkar-data.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><span class="mark" aria-hidden="true">☾</span><div><h1 data-t="app_name">Adhan &amp; Iqama</h1><p id="location">Myftinia e Tiranës</p></div></div>
+ <div class="actions"><button id="refresh" data-t="refresh">Refresh</button><button id="openPrefs" data-t="settings">Settings</button></div>
+</header>
+<nav aria-label="Sections">
+ <button id="timesTab" class="selected" data-t="prayer_times" type="button">Prayer times</button>
+ <button id="adhkarTab" data-t="adhkar" type="button">Adhkar</button>
+</nav>
+<section id="times">
+ <div class="tiles">
+  <article class="tile" id="adhanTile"><div class="eyebrow" id="adhanKind">Next Adhan</div><div id="adhanPrayer" class="prayer">—</div><strong class="countdown" id="adhanCount">--:--:--</strong><div class="stime" id="adhanTime">—</div></article>
+  <article class="tile iqama" id="iqamaTile"><div class="eyebrow" id="iqamaKind">Next Iqama</div><div id="iqamaPrayer" class="prayer">—</div><strong class="countdown" id="iqamaCount">--:--:--</strong><div class="stime" id="iqamaTime">—</div></article>
+ </div>
+ <div class="sun"><span><span data-t="sunrise">Sunrise</span> <strong id="sunrise">—</strong></span><span><span data-t="sunset">Sunset</span> <strong id="sunset">—</strong></span></div>
+ <section class="card">
+  <div class="subhead"><h2 data-t="today">Today</h2><span id="date"></span></div>
+  <table><thead><tr><th data-t="prayerLabel">Prayer</th><th data-t="adhan">Adhan</th><th data-t="iqama">Iqama</th></tr></thead><tbody id="rows"><tr><td colspan="3" data-t="loading_prayers">Loading prayer times…</td></tr></tbody></table>
+ </section>
+ <footer><span id="syncState" role="status"></span><div class="actions"><button class="link" id="mosqueMap" data-t="open_maps">Open mosque in Maps</button><button class="link" id="source" data-t="timing_screen">Timing screen</button></div></footer>
+</section>
+<section id="adhkar" hidden>
+ <div class="card routine"><div class="subhead"><h2 data-t="adhkar">Adhkar</h2><button id="resetAdhkar" data-t="reset_routine">Reset this routine</button></div>
+ <label><span data-t="routine">Routine</span><select id="routine"></select></label>
+ <div id="adhkarEntries"></div>
+ </div>
+</section>
+<dialog id="prefs">
+ <div class="subhead"><h2 data-t="settings">Settings</h2><button id="closePrefs" data-t="close">Close</button></div>
+ <div class="panel">
+ <h3 data-t="reminders">Reminders</h3>
+ <div class="setting"><label><input id="adhanEnabled" type="checkbox"> <span data-t="before_adhan">Before Adhan</span></label><label><input id="adhanLead" type="number" min="1" max="120" aria-label="Adhan reminder lead time"> <span data-t="minutes">min</span></label></div>
+ <div class="setting"><label><input id="iqamaEnabled" type="checkbox"> <span data-t="before_iqama">Before Iqama</span></label><label><input id="iqamaLead" type="number" min="1" max="120" aria-label="Iqama reminder lead time"> <span data-t="minutes">min</span></label></div>
+ <label><input id="voice" type="checkbox"> <span data-t="spoken_clips">Reminder tone</span></label>
+ <p class="muted" data-t="macReminderHint">Keep the app running for reminders. A sleeping Mac can miss an alert.</p>
+ <div class="actions"><button id="testA" data-t="test_adhan">Test Adhan reminder</button><button id="testI" data-t="test_iqama">Test Iqama reminder</button></div>
+ </div>
+ <div class="panel">
+ <div class="setting"><label for="lang" data-t="language">Language</label><select id="lang"><option value="system" data-t="device_language">Follow device language</option><option value="en">English</option><option value="ar">العربية</option><option value="sq">Shqip</option></select></div>
+ </div>
+ <div class="panel">
+ <h3 data-t="change_mosque">Change mosque</h3>
+ <p id="sourceSummary" class="muted"></p>
+ <div class="fields">
+  <label for="mosqueLink" data-t="timing_link">My Masjid timing-screen link</label><input id="mosqueLink" type="url" class="full" placeholder="https://time.my-masjid.com/timingscreen/…">
+  <label for="zone" data-t="choose_zone">Time zone</label><input id="zone" list="zones" class="full" placeholder="Europe/Tirane"><datalist id="zones"></datalist>
+ </div>
+ <div class="actions"><button id="useLink" data-t="useLink">Use this timetable</button><button id="directory" data-t="choose_directory">Choose from directory</button></div>
+ <div id="directoryPanel" class="fields" hidden>
+  <label for="country" data-t="choose_country">Country</label><select id="country"></select>
+  <label for="city" data-t="choose_city">City</label><select id="city" disabled></select>
+  <label for="mosque" data-t="choose_mosque">Mosque</label><select id="mosque" disabled></select>
+  <button id="useDirectory" data-t="useLink" disabled>Use this timetable</button>
+ </div>
+ <div class="fields">
+  <label for="pin" data-t="set_map_pin">Set map pin</label><input id="pin" placeholder="41.3275, 19.8187" class="full" aria-label="Latitude, longitude">
+ </div>
+ <div class="actions"><button id="savePin" data-t="save">Save</button><button id="removePin" data-t="remove_map_pin">Remove pin</button></div>
+ <p id="prefsStatus" role="status" class="muted"></p>
+ </div>
+ </dialog>
+</main>
+</body>
+</html>

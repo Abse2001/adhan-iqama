@@ -1,0 +1,30 @@
+Adhan & Iqama for Mac · 1.0.0
+macOS 13 Ventura or later
+
+1. Unzip this file and move Adhan & Iqama.app into Applications.
+2. Open the app. It starts with the Myftinia e Tiranës timetable.
+3. In Settings, try both Test Adhan reminder and Test Iqama reminder.
+   If a banner is blocked, check macOS System Settings → Notifications.
+   The app uses advance alerts only, not a pinned notification.
+
+Both alerts default to 15 minutes before the published prayer time.
+You can set each independently or turn either off.
+The public build uses short synthesized notification tones.
+The Reminder tone switch controls sound playback separately from
+macOS banner and Focus settings. No full adhan is included.
+
+Closing the window leaves the app running in the menu bar. Quit from the
+menu bar when you want it to stop. The app doesn't start automatically
+at login and won't wake a sleeping Mac for its alerts.
+This private build is ad-hoc signed, not Developer ID signed or notarized.
+
+To select another mosque, use Settings → Change mosque, select it from
+the My Masjid directory or paste its timing-screen link, and set the
+mosque's time zone. The app does not request or track your location.
+Use a known map pin if the selected mosque has no verified map location.
+
+The timetable is fetched directly from My Masjid. The most recent valid
+table is kept for at most seven days and used if a later fetch fails.
+Checking a timetable remains important when the mosque adjusts prayer times.
+
+macOS bundle architecture is shown in the name of the download.

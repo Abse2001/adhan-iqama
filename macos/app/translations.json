@@ -1,0 +1,902 @@
+{
+  "app_name": [
+    "Adhan & Iqama",
+    "الأذان والإقامة",
+    "Ezani dhe ikameti"
+  ],
+  "language": [
+    "Language",
+    "اللغة",
+    "Gjuha"
+  ],
+  "device_language": [
+    "Follow device language",
+    "حسب لغة الجهاز",
+    "Sipas gjuhës së pajisjes"
+  ],
+  "prayer_times": [
+    "Prayer times",
+    "مواقيت الصلاة",
+    "Kohët e namazit"
+  ],
+  "automatic": [
+    "Automatic",
+    "تلقائي",
+    "Automatik"
+  ],
+  "manual": [
+    "Manual",
+    "يدوي",
+    "Manual"
+  ],
+  "selected_mosque": [
+    "Selected mosque",
+    "المسجد المختار",
+    "Xhamia e zgjedhur"
+  ],
+  "change_mosque": [
+    "Change mosque",
+    "تغيير المسجد",
+    "Ndrysho xhaminë"
+  ],
+  "mosque_timetable": [
+    "Mosque timetable",
+    "مواقيت المسجد",
+    "Orari i xhamisë"
+  ],
+  "auto_checking": [
+    "Checking for a nearby mosque…",
+    "جارٍ البحث عن مسجد قريب…",
+    "Po kërkojmë një xhami pranë…"
+  ],
+  "auto_nearest": [
+    "Following the nearest supported mosque with published times.",
+    "يُستخدم جدول أقرب مسجد تتوفر مواقيته.",
+    "Po përdoret orari i xhamisë më të afërt që ka kohë të publikuara."
+  ],
+  "auto_missing": [
+    "No nearby mosque with usable published times was found. Your saved mosque stays active.",
+    "لم نجد مسجدًا قريبًا بمواقيت منشورة يمكن استخدامها. سيبقى المسجد المحفوظ محددًا.",
+    "Nuk u gjet asnjë xhami pranë me orar të publikuar që mund të përdoret. Mbetet xhamia e ruajtur."
+  ],
+  "auto_waiting": [
+    "Waiting for a location fix. Your saved mosque stays active.",
+    "بانتظار تحديد الموقع. سيبقى المسجد المحفوظ محددًا.",
+    "Po presim të përcaktohet vendndodhja. Mbetet xhamia e ruajtur."
+  ],
+  "auto_location_off": [
+    "Turn on phone location to find a nearby mosque. Your saved mosque stays active.",
+    "فعّل خدمة الموقع للبحث عن مسجد قريب. سيبقى المسجد المحفوظ محددًا.",
+    "Aktivizo vendndodhjen për të gjetur një xhami pranë. Mbetet xhamia e ruajtur."
+  ],
+  "auto_error": [
+    "Couldn’t check nearby mosques. Your saved mosque stays active.",
+    "تعذّر البحث عن المساجد القريبة. سيبقى المسجد المحفوظ محددًا.",
+    "Nuk u bë dot kërkimi i xhamive pranë. Mbetet xhamia e ruajtur."
+  ],
+  "auto_paused": [
+    "Location tracking couldn’t start. Open the app to try again.",
+    "تعذّر بدء تتبّع الموقع. افتح التطبيق للمحاولة مرة أخرى.",
+    "Gjurmimi i vendndodhjes nuk nisi. Hape aplikacionin dhe provo përsëri."
+  ],
+  "permission_off": [
+    "Location access is off. Your saved mosque stays active.",
+    "إذن الوصول إلى الموقع غير مفعّل. سيبقى المسجد المحفوظ محددًا.",
+    "Leja për vendndodhjen nuk është dhënë. Mbetet xhamia e ruajtur."
+  ],
+  "auto_mode_title": [
+    "Automatic mosque selection",
+    "اختيار المسجد تلقائيًا",
+    "Zgjedhja automatike e xhamisë"
+  ],
+  "auto_mode_body": [
+    "Finding nearby mosques with published prayer times",
+    "البحث عن مساجد قريبة تنشر مواقيت الصلاة",
+    "Po kërkojmë xhami pranë me orar të publikuar"
+  ],
+  "stop_auto": [
+    "Stop automatic selection",
+    "إيقاف الاختيار التلقائي",
+    "Ndalo zgjedhjen automatike"
+  ],
+  "auto_explain": [
+    "Follow the nearest supported mosque with published times as you move. Android shows a quiet notification while location tracking is on.",
+    "عند التنقّل، يتبع التطبيق أقرب مسجد تتوفر مواقيته. يظهر إشعار صامت في أندرويد أثناء تشغيل تتبّع الموقع.",
+    "Kur lëviz, aplikacioni ndjek xhaminë më të afërt që ka orar të publikuar. Android shfaq një njoftim pa zë kur gjurmimi i vendndodhjes është aktiv."
+  ],
+  "refresh_auto": [
+    "Refresh automatic selection",
+    "تحديث الاختيار التلقائي",
+    "Rifresko zgjedhjen automatike"
+  ],
+  "use_location": [
+    "Use my location",
+    "استخدام موقعي",
+    "Përdor vendndodhjen time"
+  ],
+  "keep_mosque": [
+    "Keep this mosque and stop automatic selection",
+    "تثبيت هذا المسجد وإيقاف الاختيار التلقائي",
+    "Mbaje këtë xhami dhe ndalo zgjedhjen automatike"
+  ],
+  "manual_explain": [
+    "Pick a mosque once and keep its timetable. No location permission needed.",
+    "اختر مسجدًا وثبّت مواقيته. لا حاجة إلى إذن الموقع.",
+    "Zgjidh një xhami dhe mbaj orarin e saj. Nuk nevojitet leje për vendndodhjen."
+  ],
+  "choose_directory": [
+    "Choose from the directory",
+    "الاختيار من قائمة المساجد",
+    "Zgjidh nga lista e xhamive"
+  ],
+  "paste_link": [
+    "Paste a My Masjid link",
+    "لصق رابط My Masjid",
+    "Ngjit një lidhje të My Masjid"
+  ],
+  "loc_title": [
+    "Follow the nearest mosque?",
+    "هل تريد متابعة أقرب مسجد؟",
+    "Të ndjekësh xhaminë më të afërt?"
+  ],
+  "loc_disclosure": [
+    "Your phone compares distances to mosques. Outside Tirana, Android may use an approximate location to identify your city. My Masjid receives the city and mosque, not your GPS coordinates.",
+    "يقارن هاتفك المسافات إلى المساجد. خارج تيرانا، قد يستخدم أندرويد موقعًا تقريبيًا لتحديد مدينتك. تتلقى خدمة My Masjid المدينة والمسجد، لا إحداثيات موقعك.",
+    "Telefoni krahason largësitë deri te xhamitë. Jashtë Tiranës, Android mund të përdorë vendndodhjen e përafërt për të përcaktuar qytetin. My Masjid merr të dhënat e qytetit dhe të xhamisë, jo koordinatat e tua GPS."
+  ],
+  "loc_denied": [
+    "Location not granted. You can pick a mosque manually.",
+    "لم يُمنح إذن الموقع. يمكنك اختيار مسجد يدويًا.",
+    "Leja për vendndodhjen nuk u dha. Mund ta zgjedhësh xhaminë manualisht."
+  ],
+  "load_dir_error": [
+    "Couldn’t load the mosque directory",
+    "تعذّر تحميل قائمة المساجد",
+    "Lista e xhamive nuk u ngarkua"
+  ],
+  "unchanged_online": [
+    "The saved mosque is unchanged. Try again when you’re online.",
+    "لم يتغيّر المسجد المحفوظ. حاول مجددًا عند الاتصال بالإنترنت.",
+    "Xhamia e ruajtur nuk ndryshoi. Provo përsëri kur të kesh internet."
+  ],
+  "no_listed": [
+    "No results for this area. Choose another city or paste the mosque’s My Masjid link.",
+    "لا توجد نتائج لهذه المنطقة. اختر مدينة أخرى أو الصق رابط المسجد من My Masjid.",
+    "Nuk ka rezultate për këtë zonë. Zgjidh një qytet tjetër ose ngjit lidhjen e xhamisë nga My Masjid."
+  ],
+  "search": [
+    "Search",
+    "بحث",
+    "Kërko"
+  ],
+  "load_countries": [
+    "Loading countries…",
+    "جارٍ تحميل البلدان…",
+    "Po ngarkohen shtetet…"
+  ],
+  "choose_country": [
+    "Choose a country",
+    "اختيار البلد",
+    "Zgjidh shtetin"
+  ],
+  "load_cities": [
+    "Loading cities…",
+    "جارٍ تحميل المدن…",
+    "Po ngarkohen qytetet…"
+  ],
+  "choose_city": [
+    "Choose a city",
+    "اختيار المدينة",
+    "Zgjidh qytetin"
+  ],
+  "load_mosques": [
+    "Loading mosques…",
+    "جارٍ تحميل المساجد…",
+    "Po ngarkohen xhamitë…"
+  ],
+  "choose_mosque": [
+    "Choose a mosque",
+    "اختيار المسجد",
+    "Zgjidh xhaminë"
+  ],
+  "timing_link": [
+    "My Masjid timing-screen link",
+    "رابط شاشة المواقيت من My Masjid",
+    "Lidhja e ekranit të orarit në My Masjid"
+  ],
+  "look_up": [
+    "Look up",
+    "بحث",
+    "Kërko"
+  ],
+  "invalid_link": [
+    "Use a time.my-masjid.com timing-screen link.",
+    "استخدم رابط شاشة المواقيت من time.my-masjid.com.",
+    "Përdor një lidhje të ekranit të orarit nga time.my-masjid.com."
+  ],
+  "checking_table": [
+    "Checking the published timetable…",
+    "جارٍ التحقّق من المواقيت المنشورة…",
+    "Po kontrollohet orari i publikuar…"
+  ],
+  "choose_zone": [
+    "Choose the mosque’s time zone",
+    "اختيار المنطقة الزمنية للمسجد",
+    "Zgjidh zonën kohore të xhamisë"
+  ],
+  "switching": [
+    "Updating the timetable and reminders…",
+    "جارٍ تحديث المواقيت والتذكيرات…",
+    "Po përditësohen orari dhe kujtesat…"
+  ],
+  "switched": [
+    "Timetable and reminders updated.",
+    "تم تحديث المواقيت والتذكيرات.",
+    "Orari dhe kujtesat u përditësuan."
+  ],
+  "switch_error": [
+    "Couldn’t switch mosques",
+    "تعذّر تغيير المسجد",
+    "Xhamia nuk u ndryshua"
+  ],
+  "switch_error_body": [
+    "No usable timetable was found. Your saved mosque stays active.",
+    "لم نجد مواقيت صالحة للاستخدام. سيبقى المسجد المحفوظ محددًا.",
+    "Nuk u gjet një orar që mund të përdoret. Mbetet xhamia e ruajtur."
+  ],
+  "open_maps": [
+    "Open mosque in Maps",
+    "فتح موقع المسجد على الخريطة",
+    "Hape xhaminë në hartë"
+  ],
+  "nearby_maps": [
+    "Find nearby mosques",
+    "البحث عن مساجد قريبة",
+    "Gjej xhami pranë"
+  ],
+  "nearby_query": [
+    "mosques near me",
+    "مساجد بالقرب مني",
+    "xhami pranë meje"
+  ],
+  "no_map": [
+    "No maps app or browser is available.",
+    "لا يتوفر تطبيق خرائط أو متصفح.",
+    "Nuk ka aplikacion hartash ose shfletues."
+  ],
+  "map_pin_unverified": [
+    "This mosque has no verified map pin. Search by name and check the result, or save the correct pin.",
+    "موقع هذا المسجد غير مؤكّد. ابحث باسمه وتحقّق من النتيجة، أو احفظ الموقع الصحيح.",
+    "Adresa e saktë e kësaj xhamie nuk është verifikuar. Kërko sipas emrit dhe kontrollo rezultatin, ose ruaj vendndodhjen e saktë."
+  ],
+  "set_map_pin": [
+    "Set map pin",
+    "تحديد موقع المسجد",
+    "Cakto vendndodhjen në hartë"
+  ],
+  "search_maps": [
+    "Search Maps",
+    "البحث في الخرائط",
+    "Kërko në hartë"
+  ],
+  "map_pin_help": [
+    "In Google Maps, open the correct mosque and copy its share link. You can also paste its latitude and longitude. This only changes the map, not prayer times.",
+    "افتح المسجد الصحيح في خرائط Google وانسخ رابط مشاركته، أو الصق إحداثياته. هذا يغيّر الموقع على الخريطة فقط، ولا يغيّر مواقيت الصلاة.",
+    "Në Google Maps, hap xhaminë e duhur dhe kopjo lidhjen e ndarjes. Mund të ngjitësh edhe koordinatat. Kjo ndryshon vetëm hartën, jo oraret e namazit."
+  ],
+  "map_pin_hint": [
+    "Google Maps link or latitude, longitude",
+    "رابط خرائط Google أو خط العرض، خط الطول",
+    "Lidhje e Google Maps ose gjerësi, gjatësi"
+  ],
+  "invalid_map_pin": [
+    "Enter a Google Maps share link or valid coordinates.",
+    "أدخل رابط مشاركة من خرائط Google أو إحداثيات صالحة.",
+    "Shkruaj një lidhje ndarjeje nga Google Maps ose koordinata të vlefshme."
+  ],
+  "remove_map_pin": [
+    "Remove pin",
+    "إزالة الموقع المحفوظ",
+    "Hiq vendndodhjen e ruajtur"
+  ],
+  "map_credit": [
+    "Some mosque locations © OpenStreetMap contributors",
+    "بعض مواقع المساجد © مساهمو OpenStreetMap",
+    "Disa vendndodhje të xhamive © kontribuesit e OpenStreetMap"
+  ],
+  "cancel": [
+    "Cancel",
+    "إلغاء",
+    "Anulo"
+  ],
+  "close": [
+    "Close",
+    "إغلاق",
+    "Mbyll"
+  ],
+  "done": [
+    "Done",
+    "تم",
+    "U krye"
+  ],
+  "save": [
+    "Save",
+    "حفظ",
+    "Ruaj"
+  ],
+  "reset": [
+    "Reset",
+    "إعادة ضبط",
+    "Rivendos"
+  ],
+  "ok": [
+    "OK",
+    "حسنًا",
+    "Në rregull"
+  ],
+  "not_now": [
+    "Not now",
+    "ليس الآن",
+    "Jo tani"
+  ],
+  "continue_label": [
+    "Continue",
+    "متابعة",
+    "Vazhdo"
+  ],
+  "fajr": [
+    "Fajr",
+    "الفجر",
+    "Sabahu"
+  ],
+  "dhuhr": [
+    "Dhuhr",
+    "الظهر",
+    "Dreka"
+  ],
+  "asr": [
+    "Asr",
+    "العصر",
+    "Ikindia"
+  ],
+  "maghrib": [
+    "Maghrib",
+    "المغرب",
+    "Akshami"
+  ],
+  "isha": [
+    "Isha",
+    "العشاء",
+    "Jacia"
+  ],
+  "jumuah": [
+    "Jumu’ah",
+    "الجمعة",
+    "Xhumaja"
+  ],
+  "numbered_prayer": [
+    "%1$s %2$s",
+    "%1$s %2$s",
+    "%1$s %2$s"
+  ],
+  "adhan": [
+    "Adhan",
+    "الأذان",
+    "Ezani"
+  ],
+  "iqama": [
+    "Iqama",
+    "الإقامة",
+    "Ikameti"
+  ],
+  "sunrise": [
+    "Sunrise",
+    "الشروق",
+    "Lindja e diellit"
+  ],
+  "sunset": [
+    "Sunset",
+    "الغروب",
+    "Perëndimi i diellit"
+  ],
+  "sunrise_sunset": [
+    "Sunrise & sunset",
+    "الشروق والغروب",
+    "Lindja dhe perëndimi i diellit"
+  ],
+  "until_sunrise": [
+    "Until sunrise",
+    "الوقت المتبقي للشروق",
+    "Deri në lindjen e diellit"
+  ],
+  "next_adhan": [
+    "Next adhan",
+    "الأذان القادم",
+    "Ezani i radhës"
+  ],
+  "next_iqama": [
+    "Next iqama",
+    "الإقامة القادمة",
+    "Ikameti i radhës"
+  ],
+  "no_upcoming": [
+    "No upcoming time available",
+    "لا يتوفر موعد قادم",
+    "Nuk ka një kohë të ardhshme"
+  ],
+  "loading_prayers": [
+    "Loading prayer times…",
+    "جارٍ تحميل مواقيت الصلاة…",
+    "Po ngarkohen kohët e namazit…"
+  ],
+  "today": [
+    "Today",
+    "اليوم",
+    "Sot"
+  ],
+  "tomorrow": [
+    "Tomorrow",
+    "غدًا",
+    "Nesër"
+  ],
+  "not_published": [
+    "Not published",
+    "لم يُنشر",
+    "Nuk është publikuar"
+  ],
+  "no_times_today": [
+    "No times published for today.",
+    "لا توجد مواقيت منشورة لهذا اليوم.",
+    "Nuk ka orar të publikuar për sot."
+  ],
+  "no_recent_table": [
+    "No recent timetable is available. Reminders aren’t scheduled.",
+    "لا تتوفر مواقيت حديثة، لذا لم تُجدول التذكيرات.",
+    "Nuk ka orar të përditësuar. Nuk janë planifikuar kujtesa."
+  ],
+  "sync_not_yet": [
+    "Not synced yet",
+    "لم تتم المزامنة بعد",
+    "Nuk është sinkronizuar ende"
+  ],
+  "syncing": [
+    "Refreshing…",
+    "جارٍ التحديث…",
+    "Po përditësohet…"
+  ],
+  "last_synced": [
+    "Last updated: %1$s",
+    "آخر تحديث: %1$s",
+    "Përditësimi i fundit: %1$s"
+  ],
+  "refresh": [
+    "Refresh",
+    "تحديث",
+    "Përditëso"
+  ],
+  "timing_screen": [
+    "Timing screen",
+    "شاشة المواقيت",
+    "Ekrani i orarit"
+  ],
+  "background_block": [
+    "Android blocked automatic refresh. Use Refresh to update saved times.",
+    "منع أندرويد التحديث التلقائي. اضغط «تحديث» لتحديث المواقيت المحفوظة.",
+    "Android bllokoi përditësimin automatik. Shtyp «Përditëso» për të rifreskuar orarin e ruajtur."
+  ],
+  "source_timetable": [
+    "My Masjid timetable · %1$s",
+    "مواقيت My Masjid · %1$s",
+    "Orari nga My Masjid · %1$s"
+  ],
+  "refresh_cached": [
+    "Refresh failed. Using the last saved timetable.",
+    "تعذّر التحديث. تُستخدم آخر مواقيت محفوظة.",
+    "Përditësimi dështoi. Po përdoret orari i fundit i ruajtur."
+  ],
+  "refresh_no_times": [
+    "Couldn’t load recent times. Check your connection and try again.",
+    "تعذّر تحميل مواقيت حديثة. تحقّق من الاتصال وحاول مجددًا.",
+    "Nuk u ngarkua orari i përditësuar. Kontrollo lidhjen dhe provo përsëri."
+  ],
+  "reminders": [
+    "Reminders",
+    "التذكيرات",
+    "Kujtesat"
+  ],
+  "lead_intro": [
+    "Choose how early each reminder arrives.",
+    "اختر متى يصلك كل تذكير قبل الموعد.",
+    "Zgjidh sa kohë përpara të mbërrijë çdo kujtesë."
+  ],
+  "before_adhan": [
+    "Before adhan",
+    "قبل الأذان",
+    "Para ezanit"
+  ],
+  "before_iqama": [
+    "Before iqama",
+    "قبل الإقامة",
+    "Para ikametit"
+  ],
+  "at_adhan": [
+    "At adhan",
+    "عند الأذان",
+    "Në kohën e ezanit"
+  ],
+  "at_iqama": [
+    "At iqama",
+    "عند الإقامة",
+    "Në kohën e ikametit"
+  ],
+  "notifications_explain": [
+    "Allow notifications to receive reminders and sound.",
+    "اسمح بالإشعارات لتلقّي التذكيرات وسماعها.",
+    "Lejo njoftimet që të marrësh kujtesa me zë."
+  ],
+  "enable_notifications": [
+    "Enable notifications",
+    "تفعيل الإشعارات",
+    "Aktivizo njoftimet"
+  ],
+  "exact_explain": [
+    "Allow exact timing for both reminders, even when close together. Android may show an alarm icon.",
+    "اسمح بضبط التذكيرَين في موعدهما، حتى إذا تقاربا. قد يظهر رمز المنبّه في أندرويد.",
+    "Lejo alarmet e sakta për të dyja kujtesat, edhe kur oraret janë afër. Android mund të shfaqë ikonën e alarmit."
+  ],
+  "allow_exact": [
+    "Allow exact timing",
+    "السماح بالتوقيت الدقيق",
+    "Lejo alarmet e sakta"
+  ],
+  "also_at_adhan": [
+    "Also remind me at adhan time",
+    "ذكّرني أيضًا عند الأذان",
+    "Më kujto edhe në kohën e ezanit"
+  ],
+  "also_at_iqama": [
+    "Also remind me at iqama time",
+    "ذكّرني أيضًا عند الإقامة",
+    "Më kujto edhe në kohën e ikametit"
+  ],
+  "pin_both": [
+    "Pin both countdowns in notifications",
+    "تثبيت العدّ التنازلي للأذان والإقامة في الإشعارات",
+    "Fikso të dy numërimet mbrapsht te njoftimet"
+  ],
+  "spoken_explain": [
+    "Advance reminders use a short bundled notification tone. The full adhan is not played by default.",
+    "تستخدم التذكيرات المسبقة نغمة إشعار قصيرة. لا يُشغّل الأذان كاملًا افتراضيًا.",
+    "Kujtesat paraprake përdorin një tingull të shkurtër njoftimi. Ezani i plotë nuk luhet si parazgjedhje."
+  ],
+  "sounds": [
+    "Notification sounds",
+    "أصوات الإشعارات",
+    "Tingujt e njoftimeve"
+  ],
+  "test_adhan": [
+    "Test adhan reminder",
+    "اختبار تذكير الأذان",
+    "Provo kujtesën e ezanit"
+  ],
+  "test_iqama": [
+    "Test iqama reminder",
+    "اختبار تذكير الإقامة",
+    "Provo kujtesën e ikametit"
+  ],
+  "test_locked": [
+    "Test both with screen locked",
+    "اختبار التذكيرَين والشاشة مقفلة",
+    "Provo të dyja me ekranin e kyçur"
+  ],
+  "test_lock_now": [
+    "Lock the screen now: adhan in 10 seconds, iqama in 25.",
+    "أقفل الشاشة الآن: اختبار الأذان بعد ١٠ ثوانٍ والإقامة بعد ٢٥ ثانية.",
+    "Kyçe ekranin tani: prova e ezanit pas 10 sekondash, e ikametit pas 25 sekondash."
+  ],
+  "test_scheduled": [
+    "Test scheduled in 10 seconds.",
+    "سيصل الاختبار بعد ١٠ ثوانٍ.",
+    "Prova do të mbërrijë pas 10 sekondash."
+  ],
+  "android_sound": [
+    "Android sound settings",
+    "إعدادات الصوت في أندرويد",
+    "Cilësimet e tingujve në Android"
+  ],
+  "lead_change": [
+    "%1$d min before · Change",
+    "قبل الموعد بـ %1$d د · تغيير",
+    "%1$d min përpara · Ndrysho"
+  ],
+  "lead_access": [
+    "%1$s: %2$d min before. Change.",
+    "%1$s: قبل الموعد بـ %2$d د. تغيير.",
+    "%1$s: %2$d min përpara. Ndrysho."
+  ],
+  "lead_minutes": [
+    "Reminder lead time in minutes",
+    "عدد الدقائق قبل الموعد",
+    "Minutat para orarit"
+  ],
+  "lead_range": [
+    "Minutes before the published time (1–120)",
+    "عدد الدقائق قبل الموعد المنشور (١–١٢٠)",
+    "Minuta para orarit të publikuar (1–120)"
+  ],
+  "lead_error": [
+    "Enter a number from 1 to 120.",
+    "أدخِل عددًا من ١ إلى ١٢٠.",
+    "Shkruaj një numër nga 1 deri në 120."
+  ],
+  "custom_mp3": [
+    "Custom MP3",
+    "ملف MP3 مخصّص",
+    "MP3 i zgjedhur"
+  ],
+  "spoken_clips": [
+    "Reminder tone",
+    "نغمة التذكير",
+    "Tingulli i kujtesës"
+  ],
+  "default_tone": [
+    "Default tone",
+    "النغمة الافتراضية",
+    "Tingulli i parazgjedhur"
+  ],
+  "choose_mp3": [
+    "Choose MP3",
+    "اختيار ملف MP3",
+    "Zgjidh skedar MP3"
+  ],
+  "play": [
+    "Play",
+    "تشغيل",
+    "Luaj"
+  ],
+  "reset_sound": [
+    "Reset sound",
+    "استعادة الصوت",
+    "Rivendos tingullin"
+  ],
+  "use_tone": [
+    "Use default tone",
+    "استخدام النغمة الافتراضية",
+    "Përdor tingullin e parazgjedhur"
+  ],
+  "use_clips": [
+    "Use bundled tone",
+    "استخدام النغمة المرفقة",
+    "Përdor tingullin e përfshirë"
+  ],
+  "no_picker": [
+    "No file picker installed.",
+    "لا يتوفر تطبيق لاختيار الملفات.",
+    "Nuk ka aplikacion për zgjedhjen e skedarëve."
+  ],
+  "sound_saved": [
+    "Sound updated: %1$s",
+    "تم تحديث الصوت: %1$s",
+    "Tingulli u përditësua: %1$s"
+  ],
+  "sound_import_error": [
+    "Couldn’t import the notification sound.",
+    "تعذّر استيراد صوت الإشعار.",
+    "Tingulli i njoftimit nuk u importua."
+  ],
+  "sound_android_version": [
+    "Import requires Android 10 or later.",
+    "يتطلب الاستيراد أندرويد ١٠ أو أحدث.",
+    "Importimi kërkon Android 10 ose më të ri."
+  ],
+  "sound_save_error": [
+    "Couldn’t save the audio.",
+    "تعذّر حفظ الملف الصوتي.",
+    "Skedari audio nuk u ruajt."
+  ],
+  "sound_open_error": [
+    "Couldn’t open the audio.",
+    "تعذّر فتح الملف الصوتي.",
+    "Skedari audio nuk u hap."
+  ],
+  "sound_size_error": [
+    "Choose a short MP3 under 4 MB.",
+    "اختر ملف MP3 قصيرًا بحجم أقل من ٤ ميغابايت.",
+    "Zgjidh një MP3 të shkurtër nën 4 MB."
+  ],
+  "sound_duration_error": [
+    "Choose an MP3 no longer than 30 seconds.",
+    "اختر ملف MP3 لا تتجاوز مدته ٣٠ ثانية.",
+    "Zgjidh një MP3 jo më të gjatë se 30 sekonda."
+  ],
+  "sound_format_error": [
+    "This file couldn’t be played.",
+    "تعذّر تشغيل هذا الملف.",
+    "Ky skedar nuk u luajt dot."
+  ],
+  "float_enable": [
+    "Float countdown",
+    "عرض العدّ التنازلي العائم",
+    "Shfaq numërimin lundrues"
+  ],
+  "float_hide": [
+    "Hide floating countdown",
+    "إخفاء العدّ التنازلي العائم",
+    "Fshih numërimin lundrues"
+  ],
+  "float_title": [
+    "Floating countdown",
+    "العدّ التنازلي العائم",
+    "Numërimi lundrues"
+  ],
+  "float_explain": [
+    "Show a small movable timer over other apps. Tap × to close it. Some secure screens may hide it.",
+    "اعرض عدّادًا صغيرًا يمكن تحريكه فوق التطبيقات الأخرى. اضغط × لإغلاقه. قد تخفيه بعض الشاشات المحمية.",
+    "Shfaq një numërues të vogël që mund të zhvendoset mbi aplikacionet e tjera. Prek × për ta mbyllur. Disa ekrane të mbrojtura mund ta fshehin."
+  ],
+  "android_settings": [
+    "Open Android settings",
+    "فتح إعدادات أندرويد",
+    "Hap cilësimet e Android"
+  ],
+  "float_settings_tip": [
+    "Open Android Settings → Display over other apps.",
+    "افتح إعدادات أندرويد ← الظهور فوق التطبيقات الأخرى.",
+    "Hap cilësimet e Android → Shfaq mbi aplikacionet e tjera."
+  ],
+  "float_blocked": [
+    "Android blocked the floating countdown.",
+    "منع أندرويد عرض العدّ التنازلي العائم.",
+    "Android bllokoi numërimin lundrues."
+  ],
+  "float_show_error": [
+    "Couldn’t show the floating countdown.",
+    "تعذّر عرض العدّ التنازلي العائم.",
+    "Numërimi lundrues nuk u shfaq."
+  ],
+  "float_on": [
+    "The floating countdown is on",
+    "العدّ التنازلي العائم مفعّل",
+    "Numërimi lundrues është aktiv"
+  ],
+  "float_notify_hint": [
+    "Tap × on the countdown or choose Hide.",
+    "اضغط × على العدّاد أو اختر «إخفاء».",
+    "Prek × te numëruesi ose zgjidh «Fshih»."
+  ],
+  "hide": [
+    "Hide",
+    "إخفاء",
+    "Fshih"
+  ],
+  "adhkar": [
+    "Adhkar",
+    "الأذكار",
+    "Dhikri dhe lutjet"
+  ],
+  "morning": [
+    "Morning adhkar",
+    "أذكار الصباح",
+    "Dhikri i mëngjesit"
+  ],
+  "evening": [
+    "Evening adhkar",
+    "أذكار المساء",
+    "Dhikri i mbrëmjes"
+  ],
+  "before_sleep": [
+    "Before sleep",
+    "أذكار النوم",
+    "Para gjumit"
+  ],
+  "after_waking": [
+    "After waking",
+    "أذكار الاستيقاظ",
+    "Pas zgjimit"
+  ],
+  "after_prayer": [
+    "After prayer",
+    "أذكار بعد الصلاة",
+    "Pas namazit"
+  ],
+  "day_night": [
+    "Day and night",
+    "أذكار اليوم والليلة",
+    "Ditën dhe natën"
+  ],
+  "adhkar_count_hint": [
+    "Tap to count. Progress stays on this phone.",
+    "اضغط للعدّ. يُحفظ تقدّمك على هذا الهاتف.",
+    "Prek për të numëruar. Progresi ruhet në këtë telefon."
+  ],
+  "reset_routine": [
+    "Reset this routine",
+    "تصفير عدّاد هذه المجموعة",
+    "Rivendos numërimin e këtij grupi"
+  ],
+  "reset_counts": [
+    "Reset all counts in this routine?",
+    "هل تريد تصفير جميع العدّادات في هذه المجموعة؟",
+    "T’i rivendosësh të gjithë numëruesit e këtij grupi?"
+  ],
+  "no_browser": [
+    "No browser installed.",
+    "لا يوجد متصفح مثبت.",
+    "Nuk ka shfletues të instaluar."
+  ],
+  "other_adhkar": [
+    "Other adhkar",
+    "أذكار أخرى",
+    "Dhikër dhe lutje të tjera"
+  ],
+  "count_progress": [
+    "Count: %1$d / %2$d",
+    "العدّ: %1$d / %2$d",
+    "Numërimi: %1$d / %2$d"
+  ],
+  "count_done": [
+    "Done · %1$d / %2$d",
+    "تم · %1$d / %2$d",
+    "Përfunduar · %1$d / %2$d"
+  ],
+  "alarm_settings_tip": [
+    "Open Android Settings → Alarms & reminders.",
+    "افتح إعدادات أندرويد ← المنبّهات والتذكيرات.",
+    "Hap cilësimet e Android → Alarmet dhe kujtesat."
+  ],
+  "recorded_speech": [
+    "Recorded speech for this prayer",
+    "تسجيل صوتي لهذه الصلاة",
+    "Regjistrim zanor për këtë namaz"
+  ],
+  "channel_sound": [
+    "Prayer reminder with your chosen sound",
+    "تذكير بالصلاة مع الصوت الذي اخترته",
+    "Kujtesë për namazin me tingullin e zgjedhur"
+  ],
+  "pin_channel": [
+    "Prayer countdowns",
+    "العدّ التنازلي للصلاة",
+    "Numërimi mbrapsht për namazin"
+  ],
+  "pin_channel_desc": [
+    "Live countdowns. Expand to see sunrise and sunset.",
+    "عدّ تنازلي مباشر. وسّع الإشعار لعرض الشروق والغروب.",
+    "Numërime të përditësuara. Zgjero njoftimin për të parë lindjen dhe perëndimin e diellit."
+  ],
+  "pin_empty": [
+    "Refresh to load published prayer times",
+    "اضغط «تحديث» لتحميل مواقيت الصلاة المنشورة",
+    "Përditëso për të ngarkuar kohët e publikuara të namazit"
+  ],
+  "test_title": [
+    "Test · %1$s",
+    "اختبار · %1$s",
+    "Provë · %1$s"
+  ],
+  "test_body": [
+    "This is a test, not a scheduled prayer.",
+    "هذا تنبيه تجريبي، وليس موعد صلاة.",
+    "Ky është një njoftim prove, jo një kohë namazi."
+  ],
+  "adhan_in": [
+    "Adhan in %1$d min",
+    "الوقت المتبقي للأذان: %1$d د",
+    "Ezani pas %1$d min"
+  ],
+  "iqama_in": [
+    "Iqama in %1$d min",
+    "الوقت المتبقي للإقامة: %1$d د",
+    "Ikameti pas %1$d min"
+  ],
+  "adhan_now": [
+    "It’s time for adhan",
+    "حان وقت الأذان",
+    "Është koha e ezanit"
+  ],
+  "iqama_now": [
+    "It’s time for iqama",
+    "حان وقت الإقامة",
+    "Është koha e ikametit"
+  ]
+}

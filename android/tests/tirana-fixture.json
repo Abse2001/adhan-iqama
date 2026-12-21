@@ -1,0 +1,282 @@
+{
+  "model": {
+    "iqamahTimings": {
+      "fajr": 30,
+      "zuhr": 15,
+      "asr": 10,
+      "maghrib": 5,
+      "isha": 10
+    },
+    "masjidSettings": {
+      "isDstOn": false,
+      "jumahTime": "",
+      "isTimingsUploaded": false,
+      "showJumahTime": true,
+      "hijriOffset": -1,
+      "jummahTimeEqualsZuhrTime": false,
+      "showTomorrowIqamahTimes": false,
+      "standardIqamahCalculation": false,
+      "showIqamahMinutesasTime": true,
+      "showHijriCalender": true,
+      "displayTimeIn12HourFormat": false,
+      "enableMarkers": true,
+      "playSoundBeforeIqamah": false,
+      "enableMultipleSalahTimings": true,
+      "enableArc": true
+    },
+    "jumahSalahIqamahTimings": [
+      {
+        "iqamahTimeMinutes": 0.0,
+        "time": "12:00",
+        "iqamahTime": "12:00",
+        "isPrimary": true
+      }
+    ],
+    "masjidDetails": {
+      "name": "Myftinia e Tiranes",
+      "guidId": "4d3fbf36-305d-4e61-ab88-8574c004732c"
+    },
+    "salahTimings": [
+      {
+        "day": 1,
+        "month": 1,
+        "fajr": [
+          {
+            "salahTime": "05:27",
+            "iqamahTime": "05:32"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:49",
+            "iqamahTime": "12:01"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "14:08",
+            "iqamahTime": "14:18"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "16:28",
+            "iqamahTime": "16:38"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "17:55",
+            "iqamahTime": "18:07"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "07:00",
+            "iqamahTime": null
+          }
+        ]
+      },
+      {
+        "day": 29,
+        "month": 2,
+        "fajr": [
+          {
+            "salahTime": "04:45",
+            "iqamahTime": "04:50"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:58",
+            "iqamahTime": "12:10"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "15:04",
+            "iqamahTime": "15:14"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "17:37",
+            "iqamahTime": "17:47"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "18:56",
+            "iqamahTime": "19:08"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "06:10",
+            "iqamahTime": null
+          }
+        ]
+      },
+      {
+        "day": 25,
+        "month": 11,
+        "fajr": [
+          {
+            "salahTime": "05:03",
+            "iqamahTime": "05:08"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:33",
+            "iqamahTime": "11:45"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "13:59",
+            "iqamahTime": "14:10"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "16:22",
+            "iqamahTime": "16:32"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "17:47",
+            "iqamahTime": "17:59"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "06:33",
+            "iqamahTime": null
+          }
+        ]
+      },
+      {
+        "day": 26,
+        "month": 11,
+        "fajr": [
+          {
+            "salahTime": "05:04",
+            "iqamahTime": "05:09"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:33",
+            "iqamahTime": "11:45"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "13:59",
+            "iqamahTime": "14:09"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "16:21",
+            "iqamahTime": "16:31"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "17:46",
+            "iqamahTime": "17:58"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "06:34",
+            "iqamahTime": null
+          }
+        ]
+      },
+      {
+        "day": 27,
+        "month": 11,
+        "fajr": [
+          {
+            "salahTime": "05:05",
+            "iqamahTime": "05:10"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:33",
+            "iqamahTime": "11:45"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "13:59",
+            "iqamahTime": "14:09"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "16:21",
+            "iqamahTime": "16:31"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "17:46",
+            "iqamahTime": "17:58"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "06:35",
+            "iqamahTime": null
+          }
+        ]
+      },
+      {
+        "day": 28,
+        "month": 11,
+        "fajr": [
+          {
+            "salahTime": "05:06",
+            "iqamahTime": "05:11"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:33",
+            "iqamahTime": "11:46"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "13:58",
+            "iqamahTime": "14:09"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "16:20",
+            "iqamahTime": "16:30"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "17:46",
+            "iqamahTime": "17:58"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "06:37",
+            "iqamahTime": null
+          }
+        ]
+      }
+    ]
+  }
+}

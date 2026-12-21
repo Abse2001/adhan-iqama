@@ -1,0 +1,35 @@
+# Adhan & Iqama — Android 1.5.3
+
+Two independent countdowns in the app, the optional floating window and pinned notifications. Times come from the active mosque's public My Masjid timetable and its local time zone. The default is [Myftinia e Tiranës](https://time.my-masjid.com/timingscreen/4d3fbf36-305d-4e61-ab88-8574c004732c).
+
+**Language** uses the first supported device language (English, Arabic or Albanian), with English as fallback. The in-app picker can override it. Android 13+ also supports the app language in system settings. The interface and notice text are localized, including the pinned and floating countdown labels. Qur’anic verses and supplications stay in the original Arabic; mosque names stay as published.
+
+**Change mosque** offers automatic location or manual country/city/mosque selection (or paste an official My Masjid link). Automatic mode uses published timetables with usable nearby pins and keeps the prior mosque if no replacement can be verified. Location is optional; Android uses a foreground-service notification while automatic tracking is active. Reopen after restarting the phone or force-stopping the app. No analytics or location history is stored; My Masjid receives directory or mosque IDs, not device coordinates. Outside Tirana, Android’s geocoder can identify the city using a rounded position.
+
+**Open mosque in Maps** opens directions for a matched map pin. An unverified directory or geocoder pin is never used for directions: the app offers a mosque-name search or lets you save a specific Google Maps share link or coordinates. From **Change mosque → Set map pin**, change or remove the destination without changing prayer times. Pins you save apply only to that timetable. If you’re using a regional timetable rather than a physical mosque, use **Find nearby mosques**. The app hands off the link only on tap, and does not send your location to Maps. Some pins are from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+Sunrise (Shouruq) and sunset (published Maghrib start) show today's local clock times in the app, floating window and expanded pinned notification. After the last published Fajr congregation (or Fajr Adhan if no congregation is available), the countdowns switch to the published sunrise until it occurs, then return to the next prayers. No end of Maghrib is inferred. Both prayer countdowns also show their own scheduled mosque time in smaller text.
+
+## Setup
+
+1. Install and open Adhan & Iqama. To update an earlier installed package in place, sign with the same key. The private signing key is not distributed.
+2. Turn on Android notifications and **Allow exact timing** under Reminders. Android may show its normal alarm icon. Without exact timing, Android may delay alerts; phone notification volume and Do Not Disturb still apply.
+3. Both advance reminders default to 15 minutes. Set each independently to 1–120 minutes, or turn either off. At-time alerts are separately optional.
+4. **Test both with screen locked** schedules an Adhan test in 10 seconds and an Iqama test in 25 seconds. The public build uses short synthesized notification tones for advance Adhan and Iqama reminders unless you import an override or choose the normal tone. No full Adhan is played by default. Private test recordings are not included.
+5. The quiet pinned notification is on by default; both prayer names and clock times are shown when collapsed; expand for bigger digits and sunrise/sunset. Android renders both timers itself, so the seconds can keep moving while the app is in the background. The foreground service swaps prayer targets at each event and refreshes when the phone wakes; a silent alarm is the backup for the swap. Enable exact timing for reliable swaps. If the OS delays both the service and the alarm, the old timer can briefly show overdue until the switch. Prayer times under the pinned countdown still use AM/PM. Turn on **Float countdown** and grant Display over other apps to use the movable timer. Some secure screens hide it. Tap × to dismiss; the floating overlay is not automatically restarted on reboot. Android and the device maker control visibility on the lock screen.
+6. Offline Arabic adhkar cover morning, evening, bedtime, waking, after prayer, and everyday day/night occasions, with source links, tap counting, and routine reset.
+
+The app automatically refreshes when Android allows background work. The last successful timetable can be used for up to seven days. Ordinary iqama uses either the published daily clock time or the mosque's configured minutes after Adhan, matching the timing screen's calculation mode. It never invents missing times: the Friday congregation supplied by the mosque replaces ordinary Dhuhr Iqama and is not treated as an Adhan time. On Fridays, the Adhan countdown and alert still use the mosque’s published Dhuhr start. If you force-stop the app, reopen it.
+
+## Build and verify
+
+Android 8.0+, target API 35. Set ANDROID_SDK_ROOT for Android platform 35 and build tools 35.0.0. Run `bash build.sh` with a JDK or provide ECJ_JAR. Set IQAMA_KEYSTORE and IQAMA_KEYSTORE_PASSWORD_FILE for the existing signer. With BUILD_UNSIGNED=1 you can compile and verify APK alignment without the signing key; the resulting Android package cannot be installed. No signing key or password is included. The app has no third-party runtime dependencies or analytics. Location is only used when automatic selection is enabled.
+
+The JVM tests in `tests/TimetableTest.java` require org.json and the latest public feed response from the URL in Timetable.java. They cover independent countdowns, separate and simultaneous reminder times, alarm identifiers, time zones, Friday scheduling, clip selection and adhkar structure. This is not a device-level test.
+
+Translation catalog: tools/translations.tsv (one English, Arabic and Albanian row per key). Regenerate resources with python tools/generate_translations.py.
+
+## 1.5.2 locale recovery
+Language changes finish dismissing the current dialog before recreation. On Android 13 and later, Android owns Activity recreation and its locale context; the app resorts to its own locale preference only if the system locale service is unavailable. Notifications rebuild from the recreated Activity or locale-change broadcast, not while the dialog is switching. Android 8–12 continue to use the local language preference. Timetable, alarm and countdown calculations are unchanged.
+
+The signed upgrade from 1.5.1 with Arabic already selected passed on an Android 8 (API 26) x86 emulator. It retained the saved mosque and reminder lead, rendered RTL and Arabic pinned content, and then switched Arabic → Albanian → English → Arabic → device default. Framework tests exercise the compact picker, Activity startup, and both notification layouts on APIs 26, 33 and 35. The reported device-specific crash was not independently reproduced, and iOS is not an APK target. The QA source files are in tests/qa and are not included in the installed app.

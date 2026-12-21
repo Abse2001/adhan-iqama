@@ -1,0 +1,146 @@
+{
+  "model": {
+    "salahTimings": [
+      {
+        "day": 10,
+        "month": 12,
+        "fajr": [
+          {
+            "salahTime": "05:35",
+            "iqamahTime": "06:05"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:45",
+            "iqamahTime": "11:55"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "14:10",
+            "iqamahTime": "14:20"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "16:20",
+            "iqamahTime": "16:30"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "18:00",
+            "iqamahTime": "18:10"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "06:55",
+            "iqamahTime": ""
+          }
+        ]
+      },
+      {
+        "day": 11,
+        "month": 12,
+        "fajr": [
+          {
+            "salahTime": "05:35",
+            "iqamahTime": "06:05"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:45",
+            "iqamahTime": "11:55"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "14:10",
+            "iqamahTime": "14:20"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "16:20",
+            "iqamahTime": "16:30"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "18:00",
+            "iqamahTime": "18:10"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "06:55",
+            "iqamahTime": ""
+          }
+        ]
+      },
+      {
+        "day": 12,
+        "month": 12,
+        "fajr": [
+          {
+            "salahTime": "05:35",
+            "iqamahTime": "06:05"
+          }
+        ],
+        "zuhr": [
+          {
+            "salahTime": "11:45",
+            "iqamahTime": "11:55"
+          }
+        ],
+        "asr": [
+          {
+            "salahTime": "14:10",
+            "iqamahTime": "14:20"
+          }
+        ],
+        "maghrib": [
+          {
+            "salahTime": "16:20",
+            "iqamahTime": "16:30"
+          }
+        ],
+        "isha": [
+          {
+            "salahTime": "18:00",
+            "iqamahTime": "18:10"
+          }
+        ],
+        "shouruq": [
+          {
+            "salahTime": "06:55",
+            "iqamahTime": ""
+          }
+        ]
+      }
+    ],
+    "masjidDetails": {
+      "guidId": "4d3fbf36-305d-4e61-ab88-8574c004732c",
+      "name": "Synthetic test mosque",
+      "city": "Tirana",
+      "country": "Albania"
+    },
+    "masjidSettings": {
+      "standardIqamahCalculation": false,
+      "showJumahTime": true,
+      "enableMultipleSalahTimings": false,
+      "jumahTime": "12:15"
+    },
+    "iqamahTimings": {
+      "fajr": 30,
+      "zuhr": 10,
+      "asr": 10,
+      "maghrib": 10,
+      "isha": 10
+    },
+    "jumahSalahIqamahTimings": []
+  }
+}

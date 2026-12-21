@@ -1,0 +1,9 @@
+{
+  "name": "adhan-iqama-mac",
+  "productName": "Adhan & Iqama",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "license": "MIT",
+  "author": "Abdolsalam Adel Allawlabi"
+}
