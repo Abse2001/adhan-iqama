@@ -11,3 +11,5 @@ Sign each output on macOS as needed. Keep the app resources unpacked so that the
 node --test tests/timing.test.cjs
 ```
 The headless renderer test uses Playwright Core with CHROMIUM pointing at an installed Chromium binary and mocks only the desktop transport, not the timetable. On macOS, test both banner buttons after enabling notifications.
+
+The menu-bar popover regression tests, cloud UI previews and outstanding physical-Mac checks are documented in [docs/TRAY-POPOVER.md](docs/TRAY-POPOVER.md).

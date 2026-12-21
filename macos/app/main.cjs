@@ -1,10 +1,11 @@
 "use strict";
-const {app,BrowserWindow,Tray,Menu,Notification,nativeImage,ipcMain,shell,powerMonitor,session}=require("electron");
+const {app,BrowserWindow,Tray,Menu,Notification,nativeImage,ipcMain,shell,powerMonitor,session,screen}=require("electron");
 const fs=require("node:fs"), path=require("node:path");
 const {execFile}=require("node:child_process");
 const {randomUUID}=require("node:crypto");
 const time=require("./timing.cjs");
 const words=require("./translations.json");
+const {createPopover}=require("./popover.cjs");
 const pins={
  "3b537010-3117-486e-aac4-3fc866aff08c":[41.34299,19.86026],
  "9255ed19-371d-4099-b692-212e7acf2716":[41.32085,19.85449],
@@ -19,7 +20,7 @@ const cachepath=()=>path.join(app.getPath("userData"),"timetable.json");
 const now=()=>Date.now();
 const day=86400000;
 const defaults=()=>({id:time.DEFAULT_ID,zone:time.DEFAULT_ZONE,language:"system",adhan:{enabled:true,lead:15,atTime:false},iqama:{enabled:true,lead:15,atTime:false},voice:true,mapPins:{},sent:{}});
-let cfg=defaults(),table=null,loadedAt=0,status="loading",win,tray,locked,refreshTask=null,sourceGeneration=0,previous=now();
+let cfg=defaults(),table=null,loadedAt=0,status="loading",win,tray,locked,refreshTask=null,sourceGeneration=0,previous=now(),popover;
 const dirs=new Map(),notices=new Set();
 const defaultZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
 const audioQueue=[];
@@ -46,7 +47,7 @@ function config(saved){
  return base;
 }
 function settings(){return {language:cfg.language,adhan:cfg.adhan,iqama:cfg.iqama,voice:cfg.voice,id:cfg.id,zone:cfg.zone}}
-function emit(){if(win&&!win.isDestroyed()){win.webContents.send("snapshot",snapshot())}}
+function emit(){popover?.update();if(win&&!win.isDestroyed()){win.webContents.send("snapshot",snapshot())}}
 function snapshot(){
  const active=table&&now()-loadedAt<=7*day;
  return {settings:settings(),language:getLang(),defaultZone:defaultZone(), status:(!active&&status!=="loading")?"noData":status,loadedAt,mosque:table&&{name:table.name,city:table.city,country:table.country,pinned:!!(cfg.mapPins[cfg.id]||pins[cfg.id])},view:active?time.view(table,now()):null};
@@ -130,7 +131,7 @@ function tick(){
  }
  if(changed){for(const [key,v] of Object.entries(cfg.sent))if(v<t-3*day)delete cfg.sent[key];try{save(filepath(),cfg)}catch{}}
 }
-function show(){if(!win||win.isDestroyed())makeWindow();win.show();win.focus();}
+function show(){popover?.hide();if(!win||win.isDestroyed())makeWindow();win.show();win.focus();}
 function makeWindow(){
  win=new BrowserWindow({title:"Adhan & Iqama",width:900,height:765,minWidth:520,minHeight:590,backgroundColor:"#101e27",show:false,webPreferences:{preload:path.join(__dirname,"preload.cjs"),sandbox:true,contextIsolation:true,nodeIntegration:false,spellcheck:false}});
  win.webContents.setWindowOpenHandler(()=>({action:"deny"}));
@@ -190,8 +191,16 @@ if(!locked)app.quit();else{
    makeWindow();
    tray=new Tray(nativeImage.createFromPath(path.join(__dirname,"PrayerTemplate.png")));
    tray.setToolTip("Adhan & Iqama");
-   tray.setContextMenu(Menu.buildFromTemplate([{label:"Open Adhan & Iqama",click:show},{label:"Refresh timetable",click:sync},{type:"separator"},{role:"quit",label:"Quit Adhan & Iqama"}]));
-   const clock=()=>{try{tick()}catch{}};
+   popover=createPopover({BrowserWindow,screen,tray,ipcMain,app,path:__dirname,
+     state:()=>{
+       const s=snapshot(),t=now();
+       return {...s,now:t,countdowns:s.view?time.nextPrayers(table,t):null};
+     },words,show,sync});
+   const menu=()=>Menu.buildFromTemplate([{label:tr("popover_open"),click:show},{label:tr("refresh"),click:sync},{type:"separator"},{role:"quit",label:tr("popover_quit")}]);
+   tray.on("click",()=>popover.toggle());
+   tray.on("right-click",()=>{popover.hide();tray.popUpContextMenu(menu())});
+   tray.setIgnoreDoubleClickEvents(true);
+   const clock=()=>{try{tick()}catch{}finally{popover.update()}};
    setInterval(clock,1000);setInterval(sync,45*60000);
    powerMonitor.on("resume",()=>{clock();sync()});
    sync();
