@@ -5,13 +5,13 @@ on:
     paths: [.github/workflows/macos-popover-prerelease.yml]
 concurrency:
   group: macos-v1.0.0-popover.1
-  cancel-in-progress: false
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
   release:
     if: github.repository == 'Abse2001/adhan-iqama' && github.ref == 'refs/heads/automation/macos-popover-prerelease'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     env:
       SOURCE_SHA: db41c8e5d0b2adf89d1bf7e523fb9e289644fffd
