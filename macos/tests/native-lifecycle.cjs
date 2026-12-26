@@ -27,7 +27,7 @@ async function launch(args){
  }
  const evalApp=body=>evaluate(`(()=>{const e=${electron};${body}})()`);
  const state=()=>evalApp("return {ready:e.app.isReady(),dock:e.app.dock.isVisible(),windows:e.BrowserWindow.getAllWindows().map(w=>({id:w.id,visible:w.isVisible(),minimized:w.isMinimized()})),login:e.app.isReady()?e.app.getLoginItemSettings({type:'mainAppService'}).status:null}");
- async function until(check,label){let s;for(let i=0;i<200;i++){if(exit)throw Error("Unexpected app exit: "+stderr);s=await state();if(check(s))return s;await delay(50)}throw Error(label+": "+JSON.stringify(s)+"\n"+stderr)}
+ async function until(check,label){let s;for(let i=0;i<200;i++){if(exit)throw Error("Unexpected app exit: "+stderr);s=await state();if(check(s))return s;await delay(50)}throw Error(label+": "+JSON.stringify(s)+" trace="+JSON.stringify(await evalApp("return globalThis.__lifecycleTrace"))+"\n"+stderr)}
  async function quit(){
   if(!exit){await evalApp("setImmediate(()=>e.app.quit());return true").catch(()=>{});socket.close();for(let i=0;i<200&&!exit;i++)await delay(50)}
   assert.ok(exit,"Quit did not terminate app");assert.equal(exit.code,0,stderr);
@@ -39,6 +39,7 @@ async function launch(args){
  let app;
  try{
   app=await launch([]);
+  await app.evalApp("globalThis.__lifecycleTrace=[];e.app.on('activate',()=>globalThis.__lifecycleTrace.push({event:'activate',dock:e.app.dock.isVisible()}));return true");
   let s=await app.until(s=>s.ready&&s.dock&&s.windows.length===1&&s.windows[0].visible,"manual startup");const original=s.windows[0].id;observed.push({flow:"manual launch",state:s});
   await app.evalApp("e.BrowserWindow.getAllWindows()[0].close();return true");
   s=await app.until(s=>!s.dock&&s.windows.length===1&&!s.windows[0].visible,"red close");observed.push({flow:"red close leaves app alive without Dock",state:s});

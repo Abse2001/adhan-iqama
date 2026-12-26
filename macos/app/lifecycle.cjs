@@ -6,8 +6,15 @@ function createLifecycle({app,makeWindow,getWindow,beforeShow=()=>{},platform=pr
  const mac=platform==="darwin",readyWindows=new WeakSet();
  let started=false,wanted=false,epoch=0,dockTask=null,acceptActivation=false;
  const alive=w=>w&&!w.isDestroyed();
- const hideDock=()=>{if(mac)app.dock?.hide()};
- function hide(){wanted=false;epoch++;const w=getWindow();if(alive(w))w.hide();hideDock()}
+ // Electron documents that repeated dock.hide calls within one second can be
+ // ignored. Accessory policy is the immediate native no-Dock state, including
+ // rapid startup/close/reopen/close transitions.
+ const hideDock=()=>{if(mac){app.dock?.hide();app.setActivationPolicy("accessory")}};
+ function hide(){
+  wanted=false;const version=++epoch;const w=getWindow();if(alive(w))w.hide();hideDock();
+  // Cocoa can finish a close/activation transition after the close listener.
+  setImmediate(()=>{if(!wanted&&epoch===version&&!app.isQuitting)hideDock()});
+ }
  function reveal(){
   const w=getWindow();
   if(!started||!wanted||app.isQuitting||!alive(w)||!readyWindows.has(w)||dockTask)return;
@@ -19,7 +26,7 @@ function createLifecycle({app,makeWindow,getWindow,beforeShow=()=>{},platform=pr
   };
   if(mac&&app.dock){
    // Wait for Electron's activation-policy transition before focusing the window.
-   dockTask=Promise.resolve().then(()=>app.dock.show()).catch(()=>{}).then(finish).finally(()=>{
+   dockTask=Promise.resolve().then(()=>{app.setActivationPolicy("regular");return app.dock.show()}).catch(()=>{}).then(finish).finally(()=>{
     dockTask=null;
     if(wanted&&version!==epoch&&!app.isQuitting)reveal();
    });

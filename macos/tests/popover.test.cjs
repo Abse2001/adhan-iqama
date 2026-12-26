@@ -23,10 +23,11 @@ test("placement clamps at edges and supports negative display coordinates",()=>{
 async function boot(options={}){
  let resolveFetch;
  let now=timing.timetable(table,"2026-12-11").adhan[0].at-16*60000;
- const dockCalls=[],loginCalls=[],writes=[],dockResolvers=[];let dockVisible=false,quitCalls=0;
+ const activationCalls=[],dockCalls=[],loginCalls=[],writes=[],dockResolvers=[];let dockVisible=false,quitCalls=0;
  const windows=[],handlers=new Map(),intervals=[],timeouts=new Map(),notifications=[];
  const app=new EventEmitter();Object.assign(app,{setName(){},setPath(){},getPath:()=>"/mock",getLocale:()=>"en",isPackaged:options.packaged!==false,requestSingleInstanceLock:()=>options.lock!==false,whenReady:()=>Promise.resolve(),
-  dock:{hide(){dockVisible=false;dockCalls.push("hide")},show(){dockCalls.push("show");if(options.deferDock)return new Promise(resolve=>dockResolvers.push(()=>{dockVisible=true;resolve()}));dockVisible=true;return Promise.resolve()},isVisible:()=>dockVisible},
+  setActivationPolicy:policy=>{activationCalls.push(policy);dockVisible=policy==="regular"},
+  dock:{hide(){if(!options.ignoredDockHide)dockVisible=false;dockCalls.push("hide")},show(){dockCalls.push("show");if(options.deferDock)return new Promise(resolve=>dockResolvers.push(()=>{dockVisible=true;resolve()}));dockVisible=true;return Promise.resolve()},isVisible:()=>dockVisible},
   getLoginItemSettings:()=>({openAtLogin:false,status:"not-registered",wasOpenedAtLogin:options.loginLaunch===true,...options.loginState}),
   setLoginItemSettings:v=>{loginCalls.push(v);if(options.loginFails)throw Error("login unavailable");options.loginState={...options.loginState,openAtLogin:v.openAtLogin,status:options.approval?"requires-approval":v.openAtLogin?"enabled":"not-registered"}},
   quit(){quitCalls++;this.emit("before-quit")}});
@@ -50,7 +51,7 @@ async function boot(options={}){
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../app/main.cjs"),"utf8"),context);await new Promise(resolve=>setImmediate(resolve));
  if(!options.manualReady)windows.find(w=>w.options.frame!==false)?.emit("ready-to-show");
  await new Promise(resolve=>setImmediate(resolve));
- return {dockCalls,loginCalls,writes,dockResolvers,get quitCalls(){return quitCalls},settle:()=>new Promise(resolve=>setImmediate(resolve)),get main(){return windows.find(w=>w.options.frame!==false&&!w.destroyed)},respond:async data=>{resolveFetch(new Response(JSON.stringify(data)));await new Promise(resolve=>setImmediate(resolve))},windows,get tray(){return tray},app,screen,intervals,timeouts,notifications,invoke:(name,w,...args)=>handlers.get(name)({sender:w.webContents,senderFrame:w.webContents.mainFrame},...args),advance:ms=>{now+=ms},clock:()=>intervals.find(x=>x.ms===1000).f()};
+ return {activationCalls,dockCalls,loginCalls,writes,dockResolvers,get quitCalls(){return quitCalls},settle:()=>new Promise(resolve=>setImmediate(resolve)),get main(){return windows.find(w=>w.options.frame!==false&&!w.destroyed)},respond:async data=>{resolveFetch(new Response(JSON.stringify(data)));await new Promise(resolve=>setImmediate(resolve))},windows,get tray(){return tray},app,screen,intervals,timeouts,notifications,invoke:(name,w,...args)=>handlers.get(name)({sender:w.webContents,senderFrame:w.webContents.mainFrame},...args),advance:ms=>{now+=ms},clock:()=>intervals.find(x=>x.ms===1000).f()};
 }
 
 test("tray entry point opens one full-screen panel, toggles, dismisses, preserves main/menu and isolates IPC",async()=>{
@@ -142,11 +143,20 @@ test("login preference persists, reports macOS approval/errors, and never regist
 test("non-macOS behavior never calls macOS Dock or login APIs",async()=>{
  const h=await boot({platform:"linux",loginLaunch:true,argv:["--background"]});assert.equal(h.main.visible,true);assert.equal(h.dockCalls.length,0);
  assert.equal(h.invoke("state",h.main).login.available,false);assert.equal(h.invoke("login-at-startup",h.main,true),false);
- h.main.emit("close",{preventDefault(){}});assert.equal(h.main.visible,false);assert.equal(h.dockCalls.length,0);assert.equal(h.loginCalls.length,0);
+ h.main.emit("close",{preventDefault(){}});assert.equal(h.main.visible,false);assert.equal(h.dockCalls.length,0);assert.equal(h.loginCalls.length,0);assert.equal(h.activationCalls.length,0);
 });
 
 test("background status-item Open creates one main window and an explicit manual launch before ready queues once",async()=>{
  const h=await boot({loginLaunch:true});h.tray.emit("click");const panel=h.windows[0];panel.emit("ready-to-show");assert.equal(h.app.dock.isVisible(),false);
  h.invoke("popover-open",panel);const main=h.main;assert.ok(main);assert.equal(main.visible,false);main.emit("ready-to-show");await h.settle();assert.equal(main.visible,true);assert.equal(h.app.dock.isVisible(),true);assert.equal(panel.visible,false);
  const early=await boot({manualReady:true});early.app.emit("second-instance",{},[]);early.app.emit("second-instance",{},[]);assert.equal(early.windows.length,1);early.main.emit("ready-to-show");await early.settle();assert.equal(early.main.visible,true);
+});
+
+
+test("accessory policy hides the Dock even when Electron ignores rapid repeated hide calls",async()=>{
+ const h=await boot({ignoredDockHide:true});assert.equal(h.app.dock.isVisible(),true);
+ for(let i=0;i<3;i++){
+  h.main.emit("close",{preventDefault(){}});await h.settle();assert.equal(h.app.dock.isVisible(),false);assert.equal(h.activationCalls.at(-1),"accessory");
+  h.app.emit("activate");await h.settle();assert.equal(h.app.dock.isVisible(),true);
+ }
 });
