@@ -47,6 +47,11 @@
  <p class="muted" data-t="macReminderHint">Keep the app running for reminders. A sleeping Mac can miss an alert.</p>
  <div class="actions"><button id="testA" data-t="test_adhan">Test Adhan reminder</button><button id="testI" data-t="test_iqama">Test Iqama reminder</button></div>
  </div>
+ <div class="panel" id="loginPanel" hidden>
+ <label><input id="launchAtLogin" type="checkbox"> <span data-t="mac_login_label">Start at login</span></label>
+ <p class="muted" data-t="mac_login_hint">Start in the menu bar after you sign in. Closing this window keeps reminders running. Use Quit to stop the app.</p>
+ <p id="loginStatus" class="muted" role="status"></p>
+ </div>
  <div class="panel">
  <div class="setting"><label for="lang" data-t="language">Language</label><select id="lang"><option value="system" data-t="device_language">Follow device language</option><option value="en">English</option><option value="ar">العربية</option><option value="sq">Shqip</option></select></div>
  </div>

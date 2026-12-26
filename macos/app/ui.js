@@ -31,6 +31,10 @@ const groups=["morning","evening","before_sleep","after_waking","after_prayer","
 function renderState(s){
  const oldLanguage=locale;state=s;locale=langKeys.includes(s.language)?s.language:"en";
  if(oldLanguage!==locale||!timeFmt){translate();setupRoutine();}
+ $("loginPanel").hidden=!s.login?.available;
+ $("launchAtLogin").checked=s.login?.requested===true;
+ const loginKey=s.login?.status==="error"?"mac_login_error":s.login?.status==="requires-approval"?"mac_login_approval":s.login?.enabled?"mac_login_enabled":s.login?.requested?"mac_login_not_enabled":"mac_login_disabled";
+ text("loginStatus",tr(loginKey));
  const zone=s.settings.zone;
  timeFmt=new Intl.DateTimeFormat(locale==="ar"?"ar-u-nu-latn":locale,{timeZone:zone,hour:"numeric",minute:"2-digit",hour12:true});
  dateFmt=new Intl.DateTimeFormat(locale,{timeZone:zone,weekday:"short",month:"short",day:"numeric"});
@@ -150,6 +154,7 @@ async function setup(){
  for(const id of ["lang","voice","adhanEnabled","iqamaEnabled","adhanLead","iqamaLead"]){
   $(id).oninput=()=>{editDirty=true};$(id).onchange=applySettings;
  }
+ $("launchAtLogin").onchange=()=>runStatus(()=>privacy().loginAtStartup($("launchAtLogin").checked),"configSaved","mac_login_error");
  bind("testA",()=>runStatus(()=>privacy().test("adhan"),"macTest","macTestUnavailable"));
  bind("testI",()=>runStatus(()=>privacy().test("iqama"),"macTest","macTestUnavailable"));
  bind("useLink",()=>runStatus(()=>privacy().source($("mosqueLink").value.trim(),$("zone").value.trim()),"switched"));
