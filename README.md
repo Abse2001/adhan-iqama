@@ -5,7 +5,7 @@ A prayer-time and congregation reminder app for Android and macOS. Each platform
 | Platform | Source version | Requirements |
 | --- | --- | --- |
 | [Android](android/README.md) | 1.5.3 | Android 8+, API 35 build tools |
-| [macOS](macos/BUILD.md) | 1.0.0 | macOS 13+, Apple Silicon or Intel |
+| [macOS](macos/BUILD.md) | 1.0.1 | macOS 13+, Apple Silicon or Intel |
 
 - Independent Adhan and Iqama reminders with adjustable lead times.
 - English, Arabic and Albanian interfaces, mosque selection, and offline adhkar.

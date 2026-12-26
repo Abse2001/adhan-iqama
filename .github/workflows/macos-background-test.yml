@@ -1,0 +1,167 @@
+name: macOS background login branch test build
+on:
+  push:
+    branches: [feat/macos-background-login]
+    paths: ['macos/**', '.github/workflows/macos-background-test.yml']
+concurrency:
+  group: macos-background-login-test
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.repository == 'Abse2001/adhan-iqama' && github.ref == 'refs/heads/feat/macos-background-login'
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+      - name: Prepare pinned build tools and exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          npm install --prefix "$RUNNER_TEMP/tools" @electron/packager@20.2.0 @electron/osx-sign@2.7.2 playwright-core@1.58.2
+          echo "PLAYWRIGHT_CORE=$RUNNER_TEMP/tools/node_modules/playwright-core" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/playwright" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/out"
+          echo "APP_VERSION=$(node -p 'require("./macos/app/package.json").version')" >> "$GITHUB_ENV"
+      - name: Package Apple Silicon and Intel agent apps
+        working-directory: macos
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/tools/node_modules/.bin/electron-packager" app "Adhan & Iqama" --platform=darwin --arch=arm64,x64 --electron-version=45.7.0 --out="$RUNNER_TEMP/build" --no-asar --app-bundle-id=org.iqamareminder.mac --helper-bundle-id=org.iqamareminder.mac.helper --app-version="$APP_VERSION" --icon=Adhan.icns --extend-info=Agent.plist
+      - name: Verify resource provenance, icon, agent mode and architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'CODE'
+          import hashlib,json,os,plistlib,subprocess,platform
+          from pathlib import Path
+          tmp=Path(os.environ['RUNNER_TEMP']);source=Path('macos/app');sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          expected={p.relative_to(source).as_posix():sha(p) for p in source.rglob('*') if p.is_file()};packages=[]
+          for arch,cpu in [('arm64','arm64'),('x64','x86_64')]:
+            app=tmp/'build'/f'Adhan & Iqama-darwin-{arch}'/'Adhan & Iqama.app';resources=app/'Contents/Resources/app'
+            actual={p.relative_to(resources).as_posix():sha(p) for p in resources.rglob('*') if p.is_file()}
+            assert actual.keys()==expected.keys() and all(actual[k]==v for k,v in expected.items() if k!='package.json')
+            assert json.loads((resources/'package.json').read_text())=={k:v for k,v in json.loads((source/'package.json').read_text()).items() if k!='private'}
+            info=plistlib.loads((app/'Contents/Info.plist').read_bytes());assert info['LSUIElement'] is True and info['CFBundleIdentifier']=='org.iqamareminder.mac' and info['CFBundleShortVersionString']==os.environ['APP_VERSION']
+            icon=app/'Contents/Resources'/info['CFBundleIconFile'];icon=icon if icon.suffix else icon.with_suffix('.icns');assert sha(icon)==sha(Path('macos/Adhan.icns'))
+            assert subprocess.check_output(['lipo','-archs',str(app/'Contents/MacOS'/info['CFBundleExecutable'])]).decode().strip()==cpu
+            assert not (app/'Contents/Resources/app.asar').exists()
+            for p in app.rglob('*'):
+              if p.is_symlink():assert p.resolve().is_relative_to(app.resolve())
+            packages.append({'arch':arch,'LSUIElement':True,'resourceSha256':actual,'packageMetadataChange':'Packager removes private:true only'})
+          assert platform.machine()=='x86_64'
+          (tmp/'out/PROVENANCE.json').write_text(json.dumps({'sourceSha':os.environ['GITHUB_SHA'],'version':os.environ['APP_VERSION'],'packages':packages,'nativeExecutionArch':'x64','appleSiliconExecutionTested':False,'developerIdSigned':False,'notarized':False,'actualLoginRestartAndFullScreenTestingPending':True},indent=2)+'\n')
+          CODE
+
+      - name: Test packaged timing, lifecycle and renderers
+        shell: bash
+        run: |
+          set -euo pipefail
+          node "$PLAYWRIGHT_CORE/cli.js" install chromium
+          export CHROMIUM="$(node -e 'console.log(require(process.env.PLAYWRIGHT_CORE).chromium.executablePath())')"
+          for arch in arm64 x64; do
+            verify="$RUNNER_TEMP/verify-$arch"
+            mkdir -p "$verify"
+            cp -R macos/tests "$verify/tests"
+            ln -s "$RUNNER_TEMP/build/Adhan & Iqama-darwin-$arch/Adhan & Iqama.app/Contents/Resources/app" "$verify/app"
+            (
+              cd "$verify"
+              node --test tests/timing.test.cjs tests/popover.test.cjs
+              node tests/popover-renderer.cjs
+              node tests/renderer.cjs
+            ) 2>&1 | tee "$RUNNER_TEMP/out/TESTS-$arch.txt"
+          done
+
+      - name: Ad-hoc sign and verify with native macOS tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/tools/sign.mjs" <<'JS'
+          import {sign} from '@electron/osx-sign';
+          for(const arch of ['arm64','x64'])await sign({app:process.env.RUNNER_TEMP+`/build/Adhan & Iqama-darwin-${arch}/Adhan & Iqama.app`,platform:'darwin',identity:'-',identityValidation:false,preAutoEntitlements:false,preEmbedProvisioningProfile:false,optionsForFile:()=>({hardenedRuntime:false})});
+          JS
+          node "$RUNNER_TEMP/tools/sign.mjs"
+          for arch in arm64 x64; do
+            app="$RUNNER_TEMP/build/Adhan & Iqama-darwin-$arch/Adhan & Iqama.app"
+            codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tee "$RUNNER_TEMP/out/SIGNATURE-$arch.txt"
+            codesign -dv --verbose=4 "$app" 2>&1 | tee -a "$RUNNER_TEMP/out/SIGNATURE-$arch.txt"
+            grep -q 'Signature=adhoc' "$RUNNER_TEMP/out/SIGNATURE-$arch.txt"
+          done
+
+      - name: Test real packaged app startup, Dock, close, reopen, duplicate launch and Quit
+        shell: bash
+        run: |
+          set -euo pipefail
+          NATIVE_REPORT="$RUNNER_TEMP/out/NATIVE-LIFECYCLE.json" node macos/tests/native-lifecycle.cjs "$RUNNER_TEMP/build/Adhan & Iqama-darwin-x64/Adhan & Iqama.app" 2>&1 | tee "$RUNNER_TEMP/out/NATIVE-TESTS.txt"
+      - name: Archive and verify extracted app
+        shell: bash
+        run: |
+          set -euo pipefail
+          for arch in arm64 x64; do
+            folder="Adhan-Iqama-background-login-$arch-test"
+            mkdir -p "$RUNNER_TEMP/payload/$folder"
+            ditto "$RUNNER_TEMP/build/Adhan & Iqama-darwin-$arch/Adhan & Iqama.app" "$RUNNER_TEMP/payload/$folder/Adhan & Iqama.app"
+            cp LICENSE "$RUNNER_TEMP/payload/$folder/LICENSE.txt"
+            printf '%s\n' "UNMERGED BRANCH TEST BUILD from $GITHUB_SHA. App version $APP_VERSION." 'Ad-hoc signed, not Developer ID signed or Apple notarized. Native lifecycle executed on Intel Mac; Apple Silicon execution, actual login/restart, full-screen displays and real banners remain pending.' 'Start at login may require OS approval or a Developer ID signed/notarized installed app.' > "$RUNNER_TEMP/payload/$folder/TEST-STATUS.txt"
+            name="Adhan-Iqama-background-login-${GITHUB_SHA:0:7}-$arch.zip"
+            ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/payload/$folder" "$RUNNER_TEMP/out/$name"
+            ditto -x -k "$RUNNER_TEMP/out/$name" "$RUNNER_TEMP/extracted-$arch"
+            codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/extracted-$arch/$folder/Adhan & Iqama.app"
+            unzip -tq "$RUNNER_TEMP/out/$name"
+          done
+          python3 - <<'CODE'
+          from pathlib import Path
+          import hashlib,json,os
+          tmp=Path(os.environ['RUNNER_TEMP']);p=tmp/'out/PROVENANCE.json';d=json.loads(p.read_text())
+          for package in d['packages']:
+            arch=package['arch'];app=tmp/f'extracted-{arch}'/f'Adhan-Iqama-background-login-{arch}-test'/'Adhan & Iqama.app/Contents/Resources/app'
+            assert {f.relative_to(app).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in app.rglob('*') if f.is_file()}==package['resourceSha256']
+            package.update({'nativeAdHocSignatureVerified':True,'extractedArchiveVerified':True,'nativeLifecycleSmokePassed':arch=='x64'})
+          d.update({'nativeLifecycleSmokePassed':True});p.write_text(json.dumps(d,indent=2)+'\n')
+          CODE
+          (cd "$RUNNER_TEMP/out" && shasum -a 256 *.zip > SHA256SUMS.txt)
+
+      - name: Publish clearly labeled unmerged branch test download after remote-byte verification
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Abse2001/adhan-iqama
+        run: |
+          set -euo pipefail
+          tag="macos-background-test-${GITHUB_SHA:0:7}"
+          if gh release view "$tag" >/dev/null 2>&1; then echo 'Existing test release: inspect before retrying.' >&2; exit 1; fi
+          gh api "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Unmerged macOS background/login branch test build from exact commit $GITHUB_SHA. This does not merge the PR. App version is $APP_VERSION; use this only to test the proposed improvement.
+
+          Apple Silicon and Intel builds. Red-close keeps reminders and the status item alive while hiding the Dock; normal manual launch/reopen shows the main window; login startup stays in the menu bar. Start at login is opt-in and reports actual macOS registration/approval status.
+
+          AD-HOC SIGNED — NOT DEVELOPER ID SIGNED OR APPLE NOTARIZED. macOS may block this test download. Do not disable Gatekeeper. Login registration may require OS approval and a Developer ID signed/notarized installed build.
+
+          Checks completed on a cloud macOS runner: exact source resource/icon/arm64+x64/LSUIElement audit; packaged Node timing/entry-point/lifecycle tests; real headless renderer tests; native ad-hoc signature verification; actual Intel packaged app Dock/window close/reopen/background/duplicate/Quit smoke via Node main-process APIs (Apple Silicon execution remains unverified); ZIP extraction/signature/resource checks; uploaded bytes downloaded and verified before publication. Attached logs/provenance/checksums give exact scope.
+
+          Pending: actual login/logout/restart, physical full-screen/multiple-display behavior, VoiceOver and real Adhan/Iqama banner delivery. Background smoke uses --background to exercise the login-startup path and does not prove OS registration or a real reboot. No browser UI or user's Mac was controlled. Public generated neutral audio only; no private original builds, clips or keys.
+          NOTES
+          gh release create "$tag" --verify-tag --target "$GITHUB_SHA" --title "macOS background/login PR test (${GITHUB_SHA:0:7}) — Apple Silicon and Intel" --draft --prerelease --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/out/"*.zip "$RUNNER_TEMP/out/"*.json "$RUNNER_TEMP/out/"*.txt
+          mkdir -p "$RUNNER_TEMP/downloaded"
+          gh release download "$tag" --dir "$RUNNER_TEMP/downloaded"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,os
+          root=Path(os.environ['RUNNER_TEMP']);local=root/'out';remote=root/'downloaded';expected={p.name for p in local.iterdir() if p.suffix in ['.zip','.json','.txt']};assert {p.name for p in remote.iterdir()}==expected
+          for name in expected:assert hashlib.sha256((local/name).read_bytes()).digest()==hashlib.sha256((remote/name).read_bytes()).digest(),name
+          PY
+          (cd "$RUNNER_TEMP/downloaded" && shasum -a 256 -c SHA256SUMS.txt)
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh release edit "$tag" --draft=false --prerelease --latest=false
+          gh release view "$tag" --json url,isDraft,isPrerelease,assets

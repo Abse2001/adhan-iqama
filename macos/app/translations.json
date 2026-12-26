@@ -918,5 +918,40 @@
     "Time remaining",
     "الوقت المتبقي",
     "Koha e mbetur"
+  ],
+  "mac_login_label": [
+    "Start at login",
+    "التشغيل عند تسجيل الدخول",
+    "Nis në hyrje"
+  ],
+  "mac_login_hint": [
+    "Start in the menu bar after you sign in. Closing this window keeps reminders running. Use Quit to stop the app.",
+    "يبدأ التطبيق في شريط القوائم بعد تسجيل الدخول. إغلاق النافذة يُبقي التذكيرات تعمل. اختر إنهاء لإيقاف التطبيق.",
+    "Nis në shiritin e menusë pas hyrjes. Mbyllja e dritares i mban kujtesat aktive. Përdor Mbyll për të ndalur aplikacionin."
+  ],
+  "mac_login_enabled": [
+    "Enabled in macOS. Login starts in the menu bar.",
+    "مُفعّل في macOS. يبدأ في شريط القوائم عند تسجيل الدخول.",
+    "Aktiv në macOS. Nis në shiritin e menusë gjatë hyrjes."
+  ],
+  "mac_login_disabled": [
+    "Start at login is off.",
+    "التشغيل عند تسجيل الدخول متوقف.",
+    "Nisja gjatë hyrjes është çaktivizuar."
+  ],
+  "mac_login_approval": [
+    "Approval is required in macOS System Settings → General → Login Items.",
+    "يلزم السماح في إعدادات نظام macOS ← عام ← عناصر الدخول.",
+    "Kërkohet miratim te System Settings → General → Login Items."
+  ],
+  "mac_login_not_enabled": [
+    "macOS has not enabled this login item. Review Login Items in System Settings, or switch this option off and on to try again.",
+    "لم يُفعّل macOS عنصر الدخول. راجع عناصر الدخول في إعدادات النظام، أو أوقف هذا الخيار وأعد تشغيله للمحاولة مجددًا.",
+    "macOS nuk e ka aktivizuar këtë element hyrjeje. Kontrollo Login Items te System Settings ose çaktivizoje dhe aktivizoje sërish këtë opsion."
+  ],
+  "mac_login_error": [
+    "Could not update the macOS login item. Try again from the installed app.",
+    "تعذر تحديث عنصر الدخول في macOS. حاول مجددًا من التطبيق المُثبّت.",
+    "Nuk u përditësua elementi i hyrjes në macOS. Provo sërish nga aplikacioni i instaluar."
   ]
 }

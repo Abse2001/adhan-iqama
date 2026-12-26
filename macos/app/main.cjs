@@ -6,6 +6,8 @@ const {randomUUID}=require("node:crypto");
 const time=require("./timing.cjs");
 const words=require("./translations.json");
 const {createPopover}=require("./popover.cjs");
+const {createLifecycle}=require("./lifecycle.cjs");
+const isMac=process.platform==="darwin";
 const pins={
  "3b537010-3117-486e-aac4-3fc866aff08c":[41.34299,19.86026],
  "9255ed19-371d-4099-b692-212e7acf2716":[41.32085,19.85449],
@@ -19,8 +21,8 @@ const filepath=()=>path.join(app.getPath("userData"),"settings.json");
 const cachepath=()=>path.join(app.getPath("userData"),"timetable.json");
 const now=()=>Date.now();
 const day=86400000;
-const defaults=()=>({id:time.DEFAULT_ID,zone:time.DEFAULT_ZONE,language:"system",adhan:{enabled:true,lead:15,atTime:false},iqama:{enabled:true,lead:15,atTime:false},voice:true,mapPins:{},sent:{}});
-let cfg=defaults(),table=null,loadedAt=0,status="loading",win,tray,locked,refreshTask=null,sourceGeneration=0,previous=now(),popover;
+const defaults=()=>({id:time.DEFAULT_ID,zone:time.DEFAULT_ZONE,language:"system",adhan:{enabled:true,lead:15,atTime:false},iqama:{enabled:true,lead:15,atTime:false},voice:true,launchAtLogin:false,mapPins:{},sent:{}});
+let cfg=defaults(),table=null,loadedAt=0,status="loading",win,tray,locked,refreshTask=null,sourceGeneration=0,previous=now(),popover,lifecycle,loginError=false;
 const dirs=new Map(),notices=new Set();
 const defaultZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
 const audioQueue=[];
@@ -42,15 +44,31 @@ function config(saved){
  for(const k of ["adhan","iqama"]){const c=saved[k];if(c&&Number.isInteger(c.lead)&&c.lead>=1&&c.lead<=120)base[k]={lead:c.lead,enabled:c.enabled===true,atTime:false}}
  if(["system","en","ar","sq"].includes(saved.language))base.language=saved.language;
  if(typeof saved.voice==="boolean")base.voice=saved.voice;
+ if(typeof saved.launchAtLogin==="boolean")base.launchAtLogin=saved.launchAtLogin;
  if(saved.mapPins&&typeof saved.mapPins==="object")for(const [id,pin] of Object.entries(saved.mapPins))if(time.ID.test(id)&&validPin(pin))base.mapPins[id]=pin;
  if(saved.sent&&typeof saved.sent==="object")for(const [key,v] of Object.entries(saved.sent))if(Number.isFinite(v)&&v>now()-3*day&&key.length<150)base.sent[key]=v;
  return base;
 }
 function settings(){return {language:cfg.language,adhan:cfg.adhan,iqama:cfg.iqama,voice:cfg.voice,id:cfg.id,zone:cfg.zone}}
+function loginSettings(){
+ if(!isMac)return {available:false};
+ try{
+  const item=app.getLoginItemSettings({type:"mainAppService"});
+  return {available:app.isPackaged,requested:cfg.launchAtLogin,enabled:item.openAtLogin===true,status:loginError?"error":item.status,wasOpenedAtLogin:item.wasOpenedAtLogin===true};
+ }catch{return {available:app.isPackaged,requested:cfg.launchAtLogin,enabled:false,status:"error"}}
+}
+function setLaunchAtLogin(enabled){
+ if(!isMac||!app.isPackaged||typeof enabled!=="boolean")return false;
+ // Persist the preference, but report the OS registration separately: macOS can
+ // require approval or silently refuse an unsigned/unnotarized login item.
+ const updated={...cfg,launchAtLogin:enabled};save(filepath(),updated);cfg=updated;
+ try{app.setLoginItemSettings({type:"mainAppService",openAtLogin:enabled});loginError=false}catch{loginError=true}
+ emit();return !loginError;
+}
 function emit(){popover?.update();if(win&&!win.isDestroyed()){win.webContents.send("snapshot",snapshot())}}
 function snapshot(){
  const active=table&&now()-loadedAt<=7*day;
- return {settings:settings(),language:getLang(),defaultZone:defaultZone(), status:(!active&&status!=="loading")?"noData":status,loadedAt,mosque:table&&{name:table.name,city:table.city,country:table.country,pinned:!!(cfg.mapPins[cfg.id]||pins[cfg.id])},view:active?time.view(table,now()):null};
+ return {settings:settings(),login:loginSettings(),language:getLang(),defaultZone:defaultZone(), status:(!active&&status!=="loading")?"noData":status,loadedAt,mosque:table&&{name:table.name,city:table.city,country:table.country,pinned:!!(cfg.mapPins[cfg.id]||pins[cfg.id])},view:active?time.view(table,now()):null};
 }
 async function jsonAt(relative,limit=2000000){
  const r=await fetch(time.HOST+relative,{signal:AbortSignal.timeout(14000),redirect:"error",headers:{Accept:"application/json"}});
@@ -131,13 +149,12 @@ function tick(){
  }
  if(changed){for(const [key,v] of Object.entries(cfg.sent))if(v<t-3*day)delete cfg.sent[key];try{save(filepath(),cfg)}catch{}}
 }
-function show(){popover?.hide();if(!win||win.isDestroyed())makeWindow();win.show();win.focus();}
+function show(){lifecycle?.show()}
 function makeWindow(){
  win=new BrowserWindow({title:"Adhan & Iqama",width:900,height:765,minWidth:520,minHeight:590,backgroundColor:"#101e27",show:false,webPreferences:{preload:path.join(__dirname,"preload.cjs"),sandbox:true,contextIsolation:true,nodeIntegration:false,spellcheck:false}});
  win.webContents.setWindowOpenHandler(()=>({action:"deny"}));
  win.webContents.on("will-navigate",e=>e.preventDefault());
- win.on("close",e=>{if(!app.isQuitting){e.preventDefault();win.hide()}});
- win.once("ready-to-show",()=>win.show());
+ lifecycle.attach(win);
  win.loadFile(path.join(__dirname,"index.html"));
 }
 function handle(name,f){ipcMain.handle(name,(ev,...params)=>{const frame=win?.webContents?.mainFrame;if(!frame||ev.sender!==win.webContents||ev.senderFrame?.routingId!==frame.routingId||ev.senderFrame?.processId!==frame.processId)throw Error("Invalid request");return f(...params);});}
@@ -155,9 +172,8 @@ async function list(kind,country,city){
 }
 locked=app.requestSingleInstanceLock();
 if(!locked)app.quit();else{
- app.on("second-instance",show);
- app.on("activate",show);
  app.on("before-quit",()=>{app.isQuitting=true});
+ lifecycle=createLifecycle({app,platform:process.platform,getWindow:()=>win,makeWindow,beforeShow:()=>popover?.hide()});
  app.whenReady().then(()=>{
    session.defaultSession.setPermissionRequestHandler((_w,_p,cb)=>cb(false));
    session.defaultSession.setPermissionCheckHandler(()=>false);
@@ -165,6 +181,7 @@ if(!locked)app.quit();else{
    const stored=fileRead(cachepath());
    if(stored?.id===cfg.id&&stored?.zone===cfg.zone&&Number.isFinite(stored?.at)&&stored.at<=now()&&now()-stored.at<=7*day){try{table=time.parse(stored.data,cfg.id,cfg.zone);loadedAt=stored.at;status="cached"}catch{}}
    handle("state",snapshot);
+   handle("login-at-startup",setLaunchAtLogin);
    handle("translations",()=>words);
    handle("sync",sync);
    handle("settings",(v)=>{
@@ -188,7 +205,6 @@ if(!locked)app.quit();else{
      if(!["adhan","iqama"].includes(kind))return false;
      return alertFor({kind,label:"dhuhr",at:now(),ordinal:0},0,true);
    });
-   makeWindow();
    tray=new Tray(nativeImage.createFromPath(path.join(__dirname,"PrayerTemplate.png")));
    tray.setToolTip("Adhan & Iqama");
    popover=createPopover({BrowserWindow,screen,tray,ipcMain,app,path:__dirname,
@@ -200,6 +216,7 @@ if(!locked)app.quit();else{
    tray.on("click",()=>popover.toggle());
    tray.on("right-click",()=>{popover.hide();tray.popUpContextMenu(menu())});
    tray.setIgnoreDoubleClickEvents(true);
+   lifecycle.start({background:isMac&&(loginSettings().wasOpenedAtLogin||(process.argv??[]).includes("--background"))});
    const clock=()=>{try{tick()}catch{}finally{popover.update()}};
    setInterval(clock,1000);setInterval(sync,45*60000);
    powerMonitor.on("resume",()=>{clock();sync()});
